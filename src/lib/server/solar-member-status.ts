@@ -47,6 +47,10 @@ export interface SolarMemberMeetingItem extends SolarMeeting {
   hasAttended: boolean;
 }
 
+export interface SolarMemberClipItem extends SolarTeamClip {
+  hasAttended: boolean;
+}
+
 export interface SolarUserStatus {
   applicationStatus: SolarApplicationStatus;
   isMember: boolean;
@@ -59,18 +63,20 @@ export interface SolarUserStatus {
   leaveRequests: SolarLeaveRequestSummary[];
   warningPledges: SolarWarningPledge[];
   meetings: SolarMemberMeetingItem[];
-  clips: SolarTeamClip[];
+  clips: SolarMemberClipItem[];
   creatorRequests: SolarCreatorRequestsState;
 }
 
 export async function getUserSolarStatus(userId: string): Promise<SolarUserStatus> {
-  // Run getSolarMeetings first so any expired meetings trigger auto-warnings before reading pledges
-  const allMeetings = await getSolarMeetings();
-  const [db, members, allPledges, allClips, allCreatorRequests, settings] = await Promise.all([
+  // Run getSolarMeetings and getSolarTeamClips first so any expired items trigger auto-warnings before reading pledges
+  const [allMeetings, allClips] = await Promise.all([
+    getSolarMeetings(),
+    getSolarTeamClips(),
+  ]);
+  const [db, members, allPledges, allCreatorRequests, settings] = await Promise.all([
     siteDatabase(),
     getSolarMembers(),
     getSolarWarningPledges(),
-    getSolarTeamClips(),
     getSolarCreatorRequests(),
     getSolarSettings(),
   ]);
@@ -188,10 +194,30 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
         })
     : [];
 
-  const clips: SolarTeamClip[] = isMember
-    ? allClips.filter((c) =>
-        doesRankMatchMeetingAudience(memberRank, c.audience, customAdminLabels),
-      )
+  const clips: SolarMemberClipItem[] = isMember
+    ? allClips
+        .filter((c) =>
+          doesRankMatchMeetingAudience(memberRank, c.audience, customAdminLabels),
+        )
+        .map((c) => {
+          const attendedUsers = c.attendedUserIds ?? [];
+          const attendedMembers = c.attendedMemberIds ?? [];
+          const hasAttended =
+            attendedUsers.includes(userId) ||
+            (memberRecord ? attendedMembers.includes(memberRecord.id) : false);
+          return {
+            id: c.id,
+            title: c.title,
+            description: c.description,
+            audience: c.audience,
+            discordUrl: c.discordUrl,
+            ...(c.scheduledAt ? { scheduledAt: c.scheduledAt } : {}),
+            ...(c.endsAt ? { endsAt: c.endsAt } : {}),
+            autoWarnProcessed: c.autoWarnProcessed,
+            createdAt: c.createdAt,
+            hasAttended,
+          };
+        })
     : [];
 
   const canSend = memberRecord ? isSolarContentCreator(memberRecord.rank) : false;

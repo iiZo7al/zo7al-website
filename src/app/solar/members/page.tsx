@@ -264,6 +264,7 @@ export default function SolarMembersPortalPage() {
             <SolarMemberClips
               clips={effectiveStatus.clips ?? []}
               locale={locale}
+              onAttended={loadStatus}
             />
 
             {/* Creator <-> Production Requests Section */}
