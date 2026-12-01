@@ -24,11 +24,13 @@ import {
   Pencil,
   X,
   ShieldAlert,
+  Video,
 } from "lucide-react";
 import MarkdownContent from "@/components/ui/MarkdownContent";
 import { Skeleton } from "@/components/ui/Skeleton";
 import SolarContractViewerModal from "./SolarContractViewerModal";
 import SolarExcelSheet from "./SolarExcelSheet";
+import SolarMeetingsManager from "./SolarMeetingsManager";
 import SolarMembersManager from "./SolarMembersManager";
 import SolarWarningsManager from "./SolarWarningsManager";
 import type { DashboardData, Mutate, RequestRow } from "./types";
@@ -130,7 +132,7 @@ export default function SolarManagement({
   const dir = isAr ? "rtl" : "ltr";
   const m = solarDashboardCopy(locale).management;
 
-  const [activeTab, setActiveTab] = useState<"applicants" | "leaves" | "events" | "members" | "excel" | "warnings" | "settings">("applicants");
+  const [activeTab, setActiveTab] = useState<"applicants" | "leaves" | "events" | "members" | "excel" | "warnings" | "meetings" | "settings">("applicants");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [roleFilter, setRoleFilter] = useState<string>("");
@@ -586,6 +588,19 @@ export default function SolarManagement({
             >
               <ShieldAlert size={16} />
               {m.tabWarnings}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("meetings")}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === "meetings"
+                  ? "bg-[var(--accent)] text-[#07080b]"
+                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+              }`}
+            >
+              <Video size={16} />
+              {isAr ? "الاجتماعات" : "Meetings"}
             </button>
 
             <button
@@ -1090,6 +1105,11 @@ export default function SolarManagement({
             />
           )}
         </>
+      )}
+
+      {/* Tab: Meetings ("الاجتماعات") */}
+      {activeTab === "meetings" && (
+        <SolarMeetingsManager onExpired={onExpired} />
       )}
 
       {/* Tab 2: Recruitment Settings */}
