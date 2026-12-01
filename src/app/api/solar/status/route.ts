@@ -13,6 +13,7 @@ const EMPTY_STATUS = {
   leaveRequests: [],
   warningPledges: [],
   meetings: [],
+  clips: [],
   creatorRequests: {
     canSend: false,
     productionRole: null,

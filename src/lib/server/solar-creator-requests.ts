@@ -194,3 +194,11 @@ export async function deleteSolarCreatorRequest(input: {
   await saveCreatorRequests(next);
   return true;
 }
+
+export async function adminDeleteSolarCreatorRequest(id: string): Promise<boolean> {
+  const existing = await getSolarCreatorRequests();
+  const next = existing.filter((r) => r.id !== id);
+  if (next.length === existing.length) return false;
+  await saveCreatorRequests(next);
+  return true;
+}

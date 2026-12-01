@@ -36,6 +36,7 @@ export async function POST(request: Request) {
       audience?: SolarMeetingAudience;
       discordUrl?: string;
       scheduledAt?: string;
+      endsAt?: string;
     };
     if (
       !body ||
@@ -51,6 +52,7 @@ export async function POST(request: Request) {
       audience: body.audience,
       discordUrl: typeof body.discordUrl === "string" ? body.discordUrl : undefined,
       scheduledAt: typeof body.scheduledAt === "string" ? body.scheduledAt : undefined,
+      endsAt: typeof body.endsAt === "string" ? body.endsAt : undefined,
     });
     if (!meeting) {
       return Response.json({ error: "INVALID" }, { status: 400, headers: privateHeaders });
