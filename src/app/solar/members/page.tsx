@@ -15,7 +15,9 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAccount } from "@/components/account/AccountProvider";
+import SolarCreatorRequestsPanel from "@/components/solar/SolarCreatorRequestsPanel";
 import SolarLeaveModal from "@/components/solar/SolarLeaveModal";
+import SolarMemberMeetings from "@/components/solar/SolarMemberMeetings";
 import SolarWarningPledgeModal from "@/components/solar/SolarWarningPledgeModal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SOLAR_LEAVE_DURATION_LABELS } from "@/lib/data/solar-leave";
@@ -248,6 +250,21 @@ export default function SolarMembersPortalPage() {
                   })}
                 </div>
               </section>
+            )}
+
+            {/* Meetings Section */}
+            <SolarMemberMeetings
+              meetings={effectiveStatus.meetings ?? []}
+              locale={locale}
+            />
+
+            {/* Creator <-> Production Requests Section */}
+            {effectiveStatus.creatorRequests && (
+              <SolarCreatorRequestsPanel
+                state={effectiveStatus.creatorRequests}
+                locale={locale}
+                onUpdated={loadStatus}
+              />
             )}
 
             {/* Leave Requests History */}

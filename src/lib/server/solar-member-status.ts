@@ -1,6 +1,17 @@
 import { siteDatabase } from "./site-db";
 import { getSolarMembers } from "./solar-members";
 import { getSolarWarningPledges } from "./solar-warnings";
+import { getSolarMeetings } from "./solar-meetings";
+import { getSolarCreatorRequests } from "./solar-creator-requests";
+import { getSolarSettings } from "./solar-settings";
+import { doesRankMatchMeetingAudience, type SolarMeeting } from "@/lib/data/solar-meetings";
+import {
+  getSolarProductionRole,
+  isSolarContentCreator,
+  type SolarCreatorRequest,
+  type SolarCreatorTargetRole,
+  type SolarProductionTargetMember,
+} from "@/lib/data/solar-creator-requests";
 import type { SolarWarningPledge } from "@/lib/data/solar-warnings";
 
 export type SolarApplicationStatus = "accepted" | "pending" | "rejected" | null;
@@ -22,6 +33,14 @@ export interface SolarLeavePrefill {
   phone?: string;
 }
 
+export interface SolarCreatorRequestsState {
+  canSend: boolean;
+  productionRole: SolarCreatorTargetRole | null;
+  sentRequests: SolarCreatorRequest[];
+  incomingRequests: SolarCreatorRequest[];
+  targetMembers: SolarProductionTargetMember[];
+}
+
 export interface SolarUserStatus {
   applicationStatus: SolarApplicationStatus;
   isMember: boolean;
@@ -33,13 +52,18 @@ export interface SolarUserStatus {
   prefill: SolarLeavePrefill | null;
   leaveRequests: SolarLeaveRequestSummary[];
   warningPledges: SolarWarningPledge[];
+  meetings: SolarMeeting[];
+  creatorRequests: SolarCreatorRequestsState;
 }
 
 export async function getUserSolarStatus(userId: string): Promise<SolarUserStatus> {
-  const [db, members, allPledges] = await Promise.all([
+  const [db, members, allPledges, allMeetings, allCreatorRequests, settings] = await Promise.all([
     siteDatabase(),
     getSolarMembers(),
     getSolarWarningPledges(),
+    getSolarMeetings(),
+    getSolarCreatorRequests(),
+    getSolarSettings(),
   ]);
   const memberRecord = members.find((m) => m.userId === userId) ?? null;
 
@@ -125,6 +149,46 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
       (memberRecord && p.memberId === memberRecord.id),
   );
 
+  const memberRank =
+    memberRecord?.rank ??
+    (typeof appPayload.rank === "string" ? appPayload.rank : "");
+  const customAdminLabels = settings.customAdminSubTypes.map((s) => s.label);
+  const meetings = isMember
+    ? allMeetings.filter((m) =>
+        doesRankMatchMeetingAudience(memberRank, m.audience, customAdminLabels),
+      )
+    : [];
+
+  const canSend = memberRecord ? isSolarContentCreator(memberRecord.rank) : false;
+  const productionRole = memberRecord ? getSolarProductionRole(memberRecord.rank) : null;
+  const sentRequests = canSend
+    ? allCreatorRequests.filter((r) => r.creatorUserId === userId)
+    : [];
+  const incomingRequests =
+    productionRole && memberRecord
+      ? allCreatorRequests.filter(
+          (r) =>
+            r.targetRole === productionRole &&
+            (!r.targetMemberId ||
+              r.targetMemberId === memberRecord.id ||
+              r.handledByMemberId === memberRecord.id),
+        )
+      : [];
+  const targetMembers: SolarProductionTargetMember[] = canSend
+    ? members
+        .map((m) => {
+          const role = getSolarProductionRole(m.rank);
+          if (!role) return null;
+          return {
+            id: m.id,
+            name: m.name,
+            rank: m.rank,
+            role,
+          };
+        })
+        .filter((m): m is SolarProductionTargetMember => m !== null)
+    : [];
+
   return {
     applicationStatus,
     isMember,
@@ -138,6 +202,14 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
     prefill,
     leaveRequests,
     warningPledges,
+    meetings,
+    creatorRequests: {
+      canSend,
+      productionRole,
+      sentRequests,
+      incomingRequests,
+      targetMembers,
+    },
   };
 }
 
