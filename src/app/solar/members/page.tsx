@@ -17,6 +17,7 @@ import {
 import { useAccount } from "@/components/account/AccountProvider";
 import SolarCreatorRequestsPanel from "@/components/solar/SolarCreatorRequestsPanel";
 import SolarLeaveModal from "@/components/solar/SolarLeaveModal";
+import SolarMemberClips from "@/components/solar/SolarMemberClips";
 import SolarMemberMeetings from "@/components/solar/SolarMemberMeetings";
 import SolarWarningPledgeModal from "@/components/solar/SolarWarningPledgeModal";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -173,6 +174,13 @@ export default function SolarMembersPortalPage() {
               </button>
             </section>
 
+            {/* Meetings Red Alert Section (Top) */}
+            <SolarMemberMeetings
+              meetings={effectiveStatus.meetings ?? []}
+              locale={locale}
+              onAttended={loadStatus}
+            />
+
             {/* Warning Pledges Section */}
             {effectiveStatus.warningPledges && effectiveStatus.warningPledges.length > 0 && (
               <section className="rounded-3xl border border-rose-500/35 bg-rose-500/[0.04] p-6 sm:p-8 space-y-5">
@@ -252,9 +260,9 @@ export default function SolarMembersPortalPage() {
               </section>
             )}
 
-            {/* Meetings Section */}
-            <SolarMemberMeetings
-              meetings={effectiveStatus.meetings ?? []}
+            {/* Team Clips Section */}
+            <SolarMemberClips
+              clips={effectiveStatus.clips ?? []}
               locale={locale}
             />
 

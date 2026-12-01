@@ -64,6 +64,11 @@ export type SolarMeeting = {
   audience: SolarMeetingAudience;
   discordUrl: string;
   scheduledAt?: string;
+  endsAt?: string;
+  attendedMemberIds?: string[];
+  attendedUserIds?: string[];
+  autoWarnProcessed?: boolean;
+  warnedCount?: number;
   createdAt: string;
 };
 

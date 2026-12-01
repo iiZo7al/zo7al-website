@@ -2,9 +2,11 @@ import { siteDatabase } from "./site-db";
 import { getSolarMembers } from "./solar-members";
 import { getSolarWarningPledges } from "./solar-warnings";
 import { getSolarMeetings } from "./solar-meetings";
+import { getSolarTeamClips } from "./solar-clips";
 import { getSolarCreatorRequests } from "./solar-creator-requests";
 import { getSolarSettings } from "./solar-settings";
 import { doesRankMatchMeetingAudience, type SolarMeeting } from "@/lib/data/solar-meetings";
+import type { SolarTeamClip } from "@/lib/data/solar-clips";
 import {
   getSolarProductionRole,
   isSolarContentCreator,
@@ -41,6 +43,10 @@ export interface SolarCreatorRequestsState {
   targetMembers: SolarProductionTargetMember[];
 }
 
+export interface SolarMemberMeetingItem extends SolarMeeting {
+  hasAttended: boolean;
+}
+
 export interface SolarUserStatus {
   applicationStatus: SolarApplicationStatus;
   isMember: boolean;
@@ -52,16 +58,19 @@ export interface SolarUserStatus {
   prefill: SolarLeavePrefill | null;
   leaveRequests: SolarLeaveRequestSummary[];
   warningPledges: SolarWarningPledge[];
-  meetings: SolarMeeting[];
+  meetings: SolarMemberMeetingItem[];
+  clips: SolarTeamClip[];
   creatorRequests: SolarCreatorRequestsState;
 }
 
 export async function getUserSolarStatus(userId: string): Promise<SolarUserStatus> {
-  const [db, members, allPledges, allMeetings, allCreatorRequests, settings] = await Promise.all([
+  // Run getSolarMeetings first so any expired meetings trigger auto-warnings before reading pledges
+  const allMeetings = await getSolarMeetings();
+  const [db, members, allPledges, allClips, allCreatorRequests, settings] = await Promise.all([
     siteDatabase(),
     getSolarMembers(),
     getSolarWarningPledges(),
-    getSolarMeetings(),
+    getSolarTeamClips(),
     getSolarCreatorRequests(),
     getSolarSettings(),
   ]);
@@ -153,9 +162,35 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
     memberRecord?.rank ??
     (typeof appPayload.rank === "string" ? appPayload.rank : "");
   const customAdminLabels = settings.customAdminSubTypes.map((s) => s.label);
-  const meetings = isMember
-    ? allMeetings.filter((m) =>
-        doesRankMatchMeetingAudience(memberRank, m.audience, customAdminLabels),
+  const meetings: SolarMemberMeetingItem[] = isMember
+    ? allMeetings
+        .filter((m) =>
+          doesRankMatchMeetingAudience(memberRank, m.audience, customAdminLabels),
+        )
+        .map((m) => {
+          const attendedUsers = m.attendedUserIds ?? [];
+          const attendedMembers = m.attendedMemberIds ?? [];
+          const hasAttended =
+            attendedUsers.includes(userId) ||
+            (memberRecord ? attendedMembers.includes(memberRecord.id) : false);
+          return {
+            id: m.id,
+            title: m.title,
+            description: m.description,
+            audience: m.audience,
+            discordUrl: m.discordUrl,
+            ...(m.scheduledAt ? { scheduledAt: m.scheduledAt } : {}),
+            ...(m.endsAt ? { endsAt: m.endsAt } : {}),
+            autoWarnProcessed: m.autoWarnProcessed,
+            createdAt: m.createdAt,
+            hasAttended,
+          };
+        })
+    : [];
+
+  const clips: SolarTeamClip[] = isMember
+    ? allClips.filter((c) =>
+        doesRankMatchMeetingAudience(memberRank, c.audience, customAdminLabels),
       )
     : [];
 
@@ -203,6 +238,7 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
     leaveRequests,
     warningPledges,
     meetings,
+    clips,
     creatorRequests: {
       canSend,
       productionRole,

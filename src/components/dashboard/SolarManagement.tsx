@@ -25,10 +25,14 @@ import {
   X,
   ShieldAlert,
   Video,
+  Sparkles,
+  Clapperboard,
 } from "lucide-react";
 import MarkdownContent from "@/components/ui/MarkdownContent";
 import { Skeleton } from "@/components/ui/Skeleton";
+import SolarClipsManager from "./SolarClipsManager";
 import SolarContractViewerModal from "./SolarContractViewerModal";
+import SolarCreatorRequestsManager from "./SolarCreatorRequestsManager";
 import SolarExcelSheet from "./SolarExcelSheet";
 import SolarMeetingsManager from "./SolarMeetingsManager";
 import SolarMembersManager from "./SolarMembersManager";
@@ -132,7 +136,7 @@ export default function SolarManagement({
   const dir = isAr ? "rtl" : "ltr";
   const m = solarDashboardCopy(locale).management;
 
-  const [activeTab, setActiveTab] = useState<"applicants" | "leaves" | "events" | "members" | "excel" | "warnings" | "meetings" | "settings">("applicants");
+  const [activeTab, setActiveTab] = useState<"applicants" | "leaves" | "events" | "members" | "excel" | "warnings" | "meetings" | "clips" | "creatorRequests" | "settings">("applicants");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [roleFilter, setRoleFilter] = useState<string>("");
@@ -601,6 +605,32 @@ export default function SolarManagement({
             >
               <Video size={16} />
               {isAr ? "الاجتماعات" : "Meetings"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("clips")}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === "clips"
+                  ? "bg-[var(--accent)] text-[#07080b]"
+                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+              }`}
+            >
+              <Clapperboard size={16} />
+              {isAr ? "مقاطع الفريق" : "Team Clips"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("creatorRequests")}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === "creatorRequests"
+                  ? "bg-[var(--accent)] text-[#07080b]"
+                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+              }`}
+            >
+              <Sparkles size={16} />
+              {isAr ? "طلبات صناع المحتوى" : "Creator Requests"}
             </button>
 
             <button
@@ -1110,6 +1140,16 @@ export default function SolarManagement({
       {/* Tab: Meetings ("الاجتماعات") */}
       {activeTab === "meetings" && (
         <SolarMeetingsManager onExpired={onExpired} />
+      )}
+
+      {/* Tab: Team Clips ("مقاطع الفريق") */}
+      {activeTab === "clips" && (
+        <SolarClipsManager onExpired={onExpired} />
+      )}
+
+      {/* Tab: Creator Requests ("طلبات صناع المحتوى") */}
+      {activeTab === "creatorRequests" && (
+        <SolarCreatorRequestsManager onExpired={onExpired} />
       )}
 
       {/* Tab 2: Recruitment Settings */}
