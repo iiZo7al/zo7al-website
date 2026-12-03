@@ -57,6 +57,8 @@ export const SOLAR_MEETING_AUDIENCES = [
 
 export type SolarMeetingAudience = (typeof SOLAR_MEETING_AUDIENCES)[number]["id"];
 
+export type SolarMeetingAttendanceStatus = "attending" | "maybe" | "not_attending";
+
 export type SolarMeeting = {
   id: string;
   title: string;
@@ -67,6 +69,7 @@ export type SolarMeeting = {
   endsAt?: string;
   attendedMemberIds?: string[];
   attendedUserIds?: string[];
+  attendance?: Record<string, { status: SolarMeetingAttendanceStatus; reason?: string }>;
   autoWarnProcessed?: boolean;
   warnedCount?: number;
   createdAt: string;

@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import {
+  CalendarClock,
   CalendarDays,
   CheckCircle2,
-  Clock,
   ExternalLink,
+  HelpCircle,
   Link2,
   Plus,
   RefreshCw,
@@ -14,6 +15,7 @@ import {
   Trash2,
   Users,
   Video,
+  XCircle,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
@@ -50,8 +52,7 @@ export default function SolarMeetingsManager({
   const [audience, setAudience] = useState<SolarMeetingAudience>("general");
   const [discordUrl, setDiscordUrl] = useState(getDefaultMeetingDiscordUrl("general"));
   const [scheduledAt, setScheduledAt] = useState(() => toLocalDateTimeInput(new Date(Date.now() + 30 * 60 * 1000)));
-  const [durationMinutes, setDurationMinutes] = useState<number>(60);
-  const [customEndsAt, setCustomEndsAt] = useState("");
+  const [endsAt, setEndsAt] = useState("");
 
   const loadMeetings = useCallback(async () => {
     setLoading(true);
@@ -96,17 +97,11 @@ export default function SolarMeetingsManager({
       return;
     }
 
-    let resolvedEndsAt: string | undefined;
-    if (scheduledAt) {
-      if (durationMinutes === -1 && customEndsAt) {
-        resolvedEndsAt = new Date(customEndsAt).toISOString();
-      } else {
-        const startMs = Date.parse(scheduledAt);
-        if (Number.isFinite(startMs)) {
-          resolvedEndsAt = new Date(startMs + durationMinutes * 60 * 1000).toISOString();
-        }
-      }
-    }
+    const resolvedEndsAt = endsAt && endsAt.trim()
+      ? new Date(endsAt).toISOString()
+      : scheduledAt
+        ? new Date(Date.parse(scheduledAt) + 60 * 60 * 1000).toISOString()
+        : undefined;
 
     setSaving(true);
     try {
@@ -133,7 +128,8 @@ export default function SolarMeetingsManager({
       }
       setTitle("");
       setDescription("");
-      setCustomEndsAt("");
+      setScheduledAt(toLocalDateTimeInput(new Date(Date.now() + 30 * 60 * 1000)));
+      setEndsAt("");
       setMessage(isAr ? "تمت إضافة الاجتماع بنجاح." : "Meeting created successfully.");
       await loadMeetings();
     } catch {
@@ -270,36 +266,45 @@ export default function SolarMeetingsManager({
 
             <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
-                <Clock size={13} />
-                {isAr ? "مدة الاجتماع (لتفعيل الإنذار التلقائي بعد الانتهاء)" : "Duration (Auto-Warning Cutoff)"}
+                <CalendarClock size={13} />
+                {isAr ? "وقت الانتهاء" : "End Time"}
               </span>
-              <select
-                value={durationMinutes}
-                onChange={(e) => setDurationMinutes(Number(e.target.value))}
+              <input
+                type="datetime-local"
+                dir="ltr"
+                value={endsAt}
+                onChange={(e) => setEndsAt(e.target.value)}
                 className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
-              >
-                <option value={15}>{isAr ? "15 دقيقة" : "15 minutes"}</option>
-                <option value={30}>{isAr ? "30 دقيقة" : "30 minutes"}</option>
-                <option value={60}>{isAr ? "ساعة واحدة" : "1 hour"}</option>
-                <option value={120}>{isAr ? "ساعتان" : "2 hours"}</option>
-                <option value={-1}>{isAr ? "وقت انتهاء مخصص" : "Custom end time"}</option>
-              </select>
+              />
             </label>
 
-            {durationMinutes === -1 && (
-              <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-[var(--text-muted)]">
-                  {isAr ? "وقت انتهاء الاجتماع" : "Meeting End Time"}
-                </span>
-                <input
-                  type="datetime-local"
-                  dir="ltr"
-                  value={customEndsAt}
-                  onChange={(e) => setCustomEndsAt(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
-                />
-              </label>
-            )}
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
+                <CalendarClock size={13} />
+                {isAr ? "موعد التصوير (اختياري)" : "Shoot Date/Time (Optional)"}
+              </span>
+              <input
+                type="datetime-local"
+                dir="ltr"
+                value={scheduledAt}
+                onChange={(e) => setScheduledAt(e.target.value)}
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
+              />
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
+                <CalendarClock size={13} />
+                {isAr ? "وقت الانتهاء (اختياري)" : "End Time (Optional)"}
+              </span>
+              <input
+                type="datetime-local"
+                dir="ltr"
+                value={endsAt}
+                onChange={(e) => setEndsAt(e.target.value)}
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
+              />
+            </label>
 
             <label className="block space-y-1.5 md:col-span-2">
               <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
@@ -395,7 +400,11 @@ export default function SolarMeetingsManager({
                     timeZone: "Asia/Riyadh",
                   }).format(new Date(meeting.endsAt))
                 : null;
-              const attendedCount = meeting.attendedMemberIds?.length ?? 0;
+              const attendance = meeting.attendance ?? {};
+              const attendingCount = Object.values(attendance).filter(s => s.status === "attending").length;
+              const maybeCount = Object.values(attendance).filter(s => s.status === "maybe").length;
+              const notAttendingCount = Object.values(attendance).filter(s => s.status === "not_attending").length;
+              const totalResponses = Object.keys(attendance).length;
 
               return (
                 <article
@@ -410,8 +419,26 @@ export default function SolarMeetingsManager({
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-muted)]">
                         <Users size={11} />
-                        {isAr ? `الحضور: ${attendedCount}` : `Attended: ${attendedCount}`}
+                        {isAr ? `الردود: ${totalResponses}` : `Responses: ${totalResponses}`}
                       </span>
+                      {totalResponses > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                          <CheckCircle2 size={11} />
+                          {attendingCount}
+                        </span>
+                      )}
+                      {maybeCount > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
+                          <HelpCircle size={11} />
+                          {maybeCount}
+                        </span>
+                      )}
+                      {notAttendingCount > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/35 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">
+                          <XCircle size={11} />
+                          {notAttendingCount}
+                        </span>
+                      )}
                       {meeting.autoWarnProcessed && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
                           <ShieldAlert size={11} />

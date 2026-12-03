@@ -3,12 +3,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import {
+  CalendarClock,
   Clapperboard,
   ExternalLink,
   Link2,
   Plus,
   RefreshCw,
   Trash2,
+  Users,
+  CheckCircle2,
+  HelpCircle,
+  XCircle,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
@@ -19,6 +24,7 @@ import {
 import {
   SOLAR_TEAM_CLIPS_DEFAULT_URL,
   type SolarTeamClip,
+  type SolarClipAttendanceStatus,
 } from "@/lib/data/solar-clips";
 
 export default function SolarClipsManager({
@@ -41,6 +47,8 @@ export default function SolarClipsManager({
   const [description, setDescription] = useState("");
   const [audience, setAudience] = useState<SolarMeetingAudience>("general");
   const [discordUrl, setDiscordUrl] = useState(SOLAR_TEAM_CLIPS_DEFAULT_URL);
+  const [scheduledAt, setScheduledAt] = useState("");
+  const [endsAt, setEndsAt] = useState("");
 
   const loadClips = useCallback(async () => {
     setLoading(true);
@@ -85,6 +93,8 @@ export default function SolarClipsManager({
           description: description.trim(),
           audience,
           discordUrl: discordUrl.trim() || SOLAR_TEAM_CLIPS_DEFAULT_URL,
+          scheduledAt: scheduledAt || undefined,
+          endsAt: endsAt || undefined,
         }),
       });
       if (res.status === 401) {
@@ -98,6 +108,8 @@ export default function SolarClipsManager({
       }
       setTitle("");
       setDescription("");
+      setScheduledAt("");
+      setEndsAt("");
       setMessage(isAr ? "تمت إضافة مقطع الفريق بنجاح." : "Team clip added successfully.");
       await loadClips();
     } catch {
@@ -190,6 +202,34 @@ export default function SolarClipsManager({
               </select>
             </label>
 
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
+                <CalendarClock size={13} />
+                {isAr ? "موعد التصوير (اختياري)" : "Shoot Date/Time (Optional)"}
+              </span>
+              <input
+                type="datetime-local"
+                dir="ltr"
+                value={scheduledAt}
+                onChange={(e) => setScheduledAt(e.target.value)}
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
+              />
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
+                <CalendarClock size={13} />
+                {isAr ? "وقت الانتهاء (اختياري)" : "End Time (Optional)"}
+              </span>
+              <input
+                type="datetime-local"
+                dir="ltr"
+                value={endsAt}
+                onChange={(e) => setEndsAt(e.target.value)}
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
+              />
+            </label>
+
             <label className="block space-y-1.5 md:col-span-2">
               <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
                 <Link2 size={13} />
@@ -269,52 +309,103 @@ export default function SolarClipsManager({
           </div>
         ) : (
           <div className="space-y-3">
-            {clips.map((clip) => (
-              <article
-                key={clip.id}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-4 sm:p-5 flex flex-wrap items-start justify-between gap-4"
-              >
-                <div className="space-y-1.5 min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="text-base font-bold text-[var(--text)]">{clip.title}</h4>
-                    <span className="inline-flex items-center rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/12 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
-                      {getMeetingAudienceLabel(clip.audience, locale)}
-                    </span>
+            {clips.map((clip) => {
+              const attendance = clip.attendance ?? {};
+              const attendingCount = Object.values(attendance).filter(s => s === "attending").length;
+              const maybeCount = Object.values(attendance).filter(s => s === "maybe").length;
+              const notAttendingCount = Object.values(attendance).filter(s => s === "not_attending").length;
+
+              const formattedStart = clip.scheduledAt
+                ? new Intl.DateTimeFormat(locale, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: "Asia/Riyadh",
+                  }).format(new Date(clip.scheduledAt))
+                : null;
+              const formattedEnd = clip.endsAt
+                ? new Intl.DateTimeFormat(locale, {
+                    timeStyle: "short",
+                    timeZone: "Asia/Riyadh",
+                  }).format(new Date(clip.endsAt))
+                : null;
+
+              return (
+                <article
+                  key={clip.id}
+                  className="rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-4 sm:p-5 flex flex-wrap items-start justify-between gap-4"
+                >
+                  <div className="space-y-1.5 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="text-base font-bold text-[var(--text)]">{clip.title}</h4>
+                      <span className="inline-flex items-center rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/12 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
+                        {getMeetingAudienceLabel(clip.audience, locale)}
+                      </span>
+                    </div>
+
+                    {clip.description && (
+                      <p className="text-xs text-[var(--text-muted)] whitespace-pre-wrap leading-relaxed">
+                        {clip.description}
+                      </p>
+                    )}
+
+                    {(formattedStart || formattedEnd) && (
+                      <p className="text-xs font-medium text-[var(--accent)]/80 flex items-center gap-1.5">
+                        <CalendarClock size={13} />
+                        <span dir="ltr">
+                          {formattedStart}
+                          {formattedEnd ? ` → ${formattedEnd}` : ""}
+                        </span>
+                      </p>
+                    )}
+
+                    <p className="text-[11px] text-[var(--text-muted)] truncate" dir="ltr">
+                      {clip.discordUrl}
+                    </p>
+
+                    {Object.keys(attendance).length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 text-emerald-400 px-2.5 py-0.5 text-[11px] font-semibold">
+                          <CheckCircle2 size={11} />
+                          {attendingCount}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-400 px-2.5 py-0.5 text-[11px] font-semibold">
+                          <HelpCircle size={11} />
+                          {maybeCount}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 text-rose-400 px-2.5 py-0.5 text-[11px] font-semibold">
+                          <XCircle size={11} />
+                          {notAttendingCount}
+                        </span>
+                        <span className="text-[11px] text-[var(--text-muted)] ml-auto">
+                          {isAr ? "إجمالي الحضور:" : "Total:"} {Object.keys(attendance).length}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
-                  {clip.description && (
-                    <p className="text-xs text-[var(--text-muted)] whitespace-pre-wrap leading-relaxed">
-                      {clip.description}
-                    </p>
-                  )}
-
-                  <p className="text-[11px] text-[var(--text-muted)] truncate" dir="ltr">
-                    {clip.discordUrl}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <a
-                    href={clip.discordUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)]"
-                  >
-                    <ExternalLink size={13} />
-                    {isAr ? "فتح الرابط" : "Open Link"}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(clip.id)}
-                    disabled={deletingId === clip.id}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50 cursor-pointer"
-                  >
-                    <Trash2 size={13} />
-                    {isAr ? "حذف" : "Delete"}
-                  </button>
-                </div>
-              </article>
-            ))}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={clip.discordUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)]"
+                    >
+                      <ExternalLink size={13} />
+                      {isAr ? "فتح الرابط" : "Open Link"}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(clip.id)}
+                      disabled={deletingId === clip.id}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50 cursor-pointer"
+                    >
+                      <Trash2 size={13} />
+                      {isAr ? "حذف" : "Delete"}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
