@@ -358,8 +358,9 @@ export default function SolarManagement({
     const total = solarApplications.length;
     const pending = solarApplications.filter((r) => r.status === "pending").length;
     const accepted = solarApplications.filter((r) => r.status === "accepted").length;
+    const temporary = solarApplications.filter((r) => r.status === "temporary").length;
     const rejected = solarApplications.filter((r) => r.status === "rejected").length;
-    return { total, pending, accepted, rejected };
+    return { total, pending, accepted, temporary, rejected };
   }, [solarApplications]);
 
   // Statistics for leave requests
@@ -774,6 +775,7 @@ export default function SolarManagement({
               <option value="">{m.allStatuses}</option>
               <option value="pending">{m.statusPending}</option>
               <option value="accepted">{m.statusAccepted}</option>
+              <option value="temporary">{m.statusTemporary}</option>
               <option value="rejected">{m.statusRejected}</option>
             </select>
           </div>
@@ -913,6 +915,7 @@ export default function SolarManagement({
               <option value="">{m.allStatuses}</option>
               <option value="pending">{m.statusPending}</option>
               <option value="accepted">{m.statusAccepted}</option>
+              <option value="temporary">{m.statusTemporary}</option>
               <option value="rejected">{m.statusRejected}</option>
             </select>
           </div>
@@ -958,7 +961,7 @@ export default function SolarManagement({
       {activeTab === "applicants" && (
         <section className="space-y-6">
           {/* Stats Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
             <button
               type="button"
               onClick={() => setStatusFilter("")}
@@ -1013,6 +1016,24 @@ export default function SolarManagement({
 
             <button
               type="button"
+              onClick={() => setStatusFilter("temporary")}
+              className={`dash-panel card-glow p-4 rounded-xl border ${isAr ? "text-right" : "text-left"} transition-all ${
+                statusFilter === "temporary"
+                  ? "border-sky-500"
+                  : "border-[var(--border)]"
+              }`}
+            >
+              <div className="flex items-center justify-between text-xs text-sky-400">
+                <span>{m.statTemporary}</span>
+                <Clock size={16} />
+              </div>
+              <strong className="mt-2 block text-2xl font-bold text-sky-400">
+                {stats.temporary}
+              </strong>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setStatusFilter("rejected")}
               className={`dash-panel card-glow p-4 rounded-xl border ${isAr ? "text-right" : "text-left"} transition-all ${
                 statusFilter === "rejected"
@@ -1054,6 +1075,7 @@ export default function SolarManagement({
               <option value="">{m.allStatuses}</option>
               <option value="pending">{m.statusPending}</option>
               <option value="accepted">{m.statusAccepted}</option>
+              <option value="temporary">{m.statusTemporary}</option>
               <option value="rejected">{m.statusRejected}</option>
             </select>
 
@@ -2013,6 +2035,8 @@ function SolarApplicantCard({
               className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                 status === "accepted"
                   ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                  : status === "temporary"
+                  ? "bg-sky-500/10 text-sky-400 border border-sky-500/20"
                   : status === "rejected"
                   ? "bg-rose-500/10 text-rose-400 border border-rose-500/20"
                   : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
@@ -2020,6 +2044,8 @@ function SolarApplicantCard({
             >
               {status === "accepted"
                 ? m.statusAccepted
+                : status === "temporary"
+                ? m.statusTemporary
                 : status === "rejected"
                 ? m.statusRejected
                 : m.statusPending}
@@ -2365,6 +2391,9 @@ function SolarApplicantCard({
           >
             <option value="pending">{m.statusPending}</option>
             <option value="accepted">{m.acceptOption}</option>
+            {!isLeaveRequest && !isEventsRequest && (
+              <option value="temporary">{m.temporaryOption}</option>
+            )}
             <option value="rejected">{m.rejectOption}</option>
           </select>
         </div>

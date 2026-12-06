@@ -16,7 +16,7 @@ import {
 } from "@/lib/data/solar-creator-requests";
 import type { SolarWarningPledge } from "@/lib/data/solar-warnings";
 
-export type SolarApplicationStatus = "accepted" | "pending" | "rejected" | null;
+export type SolarApplicationStatus = "accepted" | "temporary" | "pending" | "rejected" | null;
 
 export interface SolarLeaveRequestSummary {
   id: string;
@@ -98,15 +98,21 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
       ? (appRes.rows[0].payload as Record<string, unknown>)
       : {};
   let applicationStatus: SolarApplicationStatus =
-    rawStatus === "accepted" || rawStatus === "pending" || rawStatus === "rejected"
+    rawStatus === "accepted" ||
+    rawStatus === "temporary" ||
+    rawStatus === "pending" ||
+    rawStatus === "rejected"
       ? rawStatus
       : null;
 
-  if (memberRecord && applicationStatus !== "accepted") {
+  if (memberRecord && applicationStatus !== "accepted" && applicationStatus !== "temporary") {
     applicationStatus = "accepted";
   }
 
-  const isMember = applicationStatus === "accepted" || Boolean(memberRecord);
+  const isMember =
+    applicationStatus === "accepted" ||
+    applicationStatus === "temporary" ||
+    Boolean(memberRecord);
 
   const prefillName =
     typeof appPayload.name === "string" && appPayload.name.trim()
@@ -254,7 +260,7 @@ export async function isAcceptedSolarMember(userId: string): Promise<boolean> {
   if (members.some((m) => m.userId === userId)) return true;
   const res = await db.query(
     `SELECT 1 FROM site_requests
-     WHERE user_id = $1 AND kind = 'application' AND status = 'accepted' AND payload->>'platform' = 'solar'
+     WHERE user_id = $1 AND kind = 'application' AND status IN ('accepted', 'temporary') AND payload->>'platform' = 'solar'
      LIMIT 1`,
     [userId],
   );

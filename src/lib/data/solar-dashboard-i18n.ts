@@ -220,6 +220,7 @@ export type SolarDashboardCopy = {
     eventsStatTotal: string;
     statPending: string;
     statAccepted: string;
+    statTemporary: string;
     statRejected: string;
     searchPlaceholder: string;
     leaveSearchPlaceholder: string;
@@ -227,6 +228,7 @@ export type SolarDashboardCopy = {
     allStatuses: string;
     statusPending: string;
     statusAccepted: string;
+    statusTemporary: string;
     statusRejected: string;
     allRoles: string;
     noMatchingApps: string;
@@ -311,6 +313,7 @@ export type SolarDashboardCopy = {
     unspecifiedOption: string;
     appStatusLabel: string;
     acceptOption: string;
+    temporaryOption: string;
     rejectOption: string;
     staffNoteLabel: string;
     staffNotePlaceholder: string;
@@ -549,6 +552,7 @@ const ar: SolarDashboardCopy = {
     eventsStatTotal: "إجمالي طلبات الفعاليات",
     statPending: "قيد المراجعة",
     statAccepted: "تم القبول",
+    statTemporary: "عضو مؤقت",
     statRejected: "مرفوضة",
     searchPlaceholder: "ابحث بالاسم، الديسكورد، الواتساب أو رقم الطلب...",
     leaveSearchPlaceholder: "ابحث بالاسم، الديسكورد، الجوال أو سبب الإجازة...",
@@ -556,6 +560,7 @@ const ar: SolarDashboardCopy = {
     allStatuses: "جميع الحالات",
     statusPending: "قيد المراجعة",
     statusAccepted: "تم القبول",
+    statusTemporary: "عضو مؤقت",
     statusRejected: "مرفوض",
     allRoles: "جميع الأقسام",
     noMatchingApps: "لا توجد طلبات تقديم مطابقة للبحث أو الفلتر",
@@ -640,6 +645,7 @@ const ar: SolarDashboardCopy = {
     unspecifiedOption: "— غير محدد —",
     appStatusLabel: "حالة الطلب:",
     acceptOption: "قبول الطلب",
+    temporaryOption: "عضو مؤقت",
     rejectOption: "رفض الطلب",
     staffNoteLabel: "ملاحظات الإدارة للطلب (تظهر للمتقدم):",
     staffNotePlaceholder: "مثال: تم قبولك وسيتم التواصل معك بالديسكورد...",
@@ -878,6 +884,7 @@ const en: SolarDashboardCopy = {
     eventsStatTotal: "Total Events Requests",
     statPending: "Pending Review",
     statAccepted: "Accepted",
+    statTemporary: "Temporary Member",
     statRejected: "Rejected",
     searchPlaceholder: "Search by name, Discord, WhatsApp, or reference...",
     leaveSearchPlaceholder: "Search by name, Discord, phone, or leave reason...",
@@ -885,6 +892,7 @@ const en: SolarDashboardCopy = {
     allStatuses: "All Statuses",
     statusPending: "Pending Review",
     statusAccepted: "Accepted",
+    statusTemporary: "Temporary Member",
     statusRejected: "Rejected",
     allRoles: "All Divisions",
     noMatchingApps: "No applications match your search or filter",
@@ -969,6 +977,7 @@ const en: SolarDashboardCopy = {
     unspecifiedOption: "— Unspecified —",
     appStatusLabel: "Application Status:",
     acceptOption: "Accept Request",
+    temporaryOption: "Temporary Member",
     rejectOption: "Reject Request",
     staffNoteLabel: "Staff Notes (visible to applicant):",
     staffNotePlaceholder: "e.g., Accepted! We will contact you on Discord...",
