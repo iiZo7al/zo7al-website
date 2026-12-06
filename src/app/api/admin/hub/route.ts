@@ -55,6 +55,15 @@ export async function POST(request: Request) {
       }
       if (review.status === "accepted") {
         try {
+          const {
+            syncAcceptedSolarApplicant,
+            rejectTemporarySolarApplicantsIfRankFull,
+          } = await import("@/lib/server/solar-members");
+          await syncAcceptedSolarApplicant(review.id);
+          await rejectTemporarySolarApplicantsIfRankFull(review.id);
+        } catch {}
+      } else if (review.status === "temporary") {
+        try {
           const { syncAcceptedSolarApplicant } = await import("@/lib/server/solar-members");
           await syncAcceptedSolarApplicant(review.id);
         } catch {}
@@ -89,7 +98,7 @@ export async function POST(request: Request) {
         const name = typeof r.name === "string" ? r.name.trim().slice(0, 80) : "";
         if (!name) continue;
         const statusRaw = typeof r.status === "string" ? r.status.trim().toLowerCase() : "accepted";
-        const status = ["pending", "accepted", "rejected"].includes(statusRaw) ? statusRaw : "accepted";
+        const status = ["pending", "accepted", "temporary", "rejected"].includes(statusRaw) ? statusRaw : "accepted";
         const note = typeof r.note === "string" ? r.note.trim().slice(0, 2000) : "";
         const role = typeof r.role === "string" && ["admin", "creator", "streamer", "writer", "editor", "designer", "player"].includes(r.role) ? r.role : "creator";
         const payload = {

@@ -153,6 +153,11 @@ export default function SolarMembersPortalPage() {
                       />
                       {tx.clanMemberBadge}
                     </span>
+                    {effectiveStatus.applicationStatus === "temporary" && (
+                      <span className="inline-flex items-center rounded-full border border-sky-500/35 bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-300">
+                        {isAr ? "عضو مؤقت" : "Temporary Member"}
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 text-sm text-[var(--text-muted)]">
                     {effectiveStatus.memberInfo?.rank

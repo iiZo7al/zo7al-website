@@ -358,3 +358,91 @@ export async function removeSolarApplicantMember(requestId: string): Promise<voi
     await saveSolarMembers(next);
   }
 }
+
+export async function rejectTemporarySolarApplicantsIfRankFull(
+  acceptedRequestId: string,
+): Promise<void> {
+  if (!UUID_RE.test(acceptedRequestId)) return;
+  const db = await siteDatabase();
+  const reqRes = await db.query(
+    "SELECT id, payload FROM site_requests WHERE id = $1 AND kind = 'application' LIMIT 1",
+    [acceptedRequestId],
+  );
+  const row = reqRes.rows[0];
+  if (!row) return;
+  const payload =
+    row.payload && typeof row.payload === "object"
+      ? (row.payload as Record<string, unknown>)
+      : null;
+  if (!payload || payload.platform !== "solar") return;
+
+  const { getSolarSettings } = await import("@/lib/server/solar-settings");
+  const { buildSolarPlanRows, matchesPlanRow } = await import("@/lib/data/solar-plan");
+
+  const settings = await getSolarSettings();
+  const planRows = buildSolarPlanRows({
+    customGames: settings.customGames,
+    customAdminSubTypes: settings.customAdminSubTypes,
+    customRoles: settings.customRoles,
+    hiddenRoles: settings.hiddenRoles,
+    hiddenAdminSubTypes: settings.hiddenAdminSubTypes,
+    hiddenGames: settings.hiddenGames,
+    labelOverrides: settings.labelOverrides,
+  });
+
+  const matchingDef = planRows.find((def) => matchesPlanRow(payload, def)) ?? null;
+  if (!matchingDef) return;
+
+  const requiredQuota =
+    typeof settings.roleQuotas?.[matchingDef.key] === "number"
+      ? settings.roleQuotas[matchingDef.key]
+      : matchingDef.defaultCount;
+
+  const allRes = await db.query(
+    `SELECT id, status, payload
+     FROM site_requests
+     WHERE kind = 'application'
+       AND payload->>'platform' = 'solar'
+       AND status IN ('accepted', 'temporary')
+     ORDER BY created_at ASC`,
+  );
+
+  let acceptedCount = 0;
+  const temporaryIds: string[] = [];
+
+  for (const r of allRes.rows) {
+    const p =
+      r.payload && typeof r.payload === "object"
+        ? (r.payload as Record<string, unknown>)
+        : null;
+    if (!p || !matchesPlanRow(p, matchingDef)) continue;
+    if (r.status === "accepted") {
+      acceptedCount++;
+    } else if (r.status === "temporary") {
+      temporaryIds.push(String(r.id));
+    }
+  }
+
+  if (temporaryIds.length === 0) return;
+
+  const totalOccupied = acceptedCount + temporaryIds.length;
+  if (acceptedCount < requiredQuota && totalOccupied <= requiredQuota) {
+    return;
+  }
+
+  const toRejectCount =
+    acceptedCount >= requiredQuota
+      ? temporaryIds.length
+      : Math.min(temporaryIds.length, totalOccupied - requiredQuota);
+
+  const rejectNote =
+    "تم رفض العضوية المؤقتة بسبب اكتمال العدد وقبول عضو جديد في نفس الرتبة.";
+
+  for (const tempId of temporaryIds.slice(0, toRejectCount)) {
+    await db.query(
+      "UPDATE site_requests SET status = 'rejected', public_note = $2, updated_at = now() WHERE id = $1 AND status = 'temporary'",
+      [tempId, rejectNote],
+    );
+    await removeSolarApplicantMember(tempId);
+  }
+}

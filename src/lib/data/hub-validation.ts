@@ -41,6 +41,6 @@ export function validReview(value: unknown) {
   if (!value || typeof value !== "object") return null;
   const v = value as Record<string, unknown>;
   if (typeof v.id !== "string" || !uuid.test(v.id) || !["application","support","event"].includes(String(v.kind)) || !clean(v.note,0,2000)) return null;
-  const allowed = v.kind === "application" ? ["pending","accepted","rejected"] : v.kind === "event" ? ["pending","accepted","rejected"] : ["open","reviewing","closed"];
+  const allowed = v.kind === "application" ? ["pending","accepted","temporary","rejected"] : v.kind === "event" ? ["pending","accepted","rejected"] : ["open","reviewing","closed"];
   return allowed.includes(String(v.status)) ? { id:v.id,kind:String(v.kind),status:String(v.status),note:v.note.trim() } : null;
 }
