@@ -16,6 +16,7 @@ import {
   Video,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
+import SolarEventRsvpList from "./SolarEventRsvpList";
 import {
   SOLAR_MEETING_AUDIENCES,
   getDefaultMeetingDiscordUrl,
@@ -162,6 +163,25 @@ export default function SolarMeetingsManager({
       setError(isAr ? "تعذر حذف الاجتماع." : "Failed to delete meeting.");
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleReviewRsvp = async (
+    meetingId: string,
+    userId: string,
+    approvalStatus: "approved" | "rejected",
+  ) => {
+    const res = await fetch("/api/admin/solar/meetings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ meetingId, userId, approvalStatus }),
+    });
+    if (res.status === 401) {
+      onExpired();
+      return;
+    }
+    if (res.ok) {
+      await loadMeetings();
     }
   };
 
@@ -441,6 +461,14 @@ export default function SolarMeetingsManager({
                     <p className="text-[11px] text-[var(--text-muted)] truncate" dir="ltr">
                       {meeting.discordUrl}
                     </p>
+
+                    <SolarEventRsvpList
+                      rsvps={meeting.rsvps ?? []}
+                      isAr={isAr}
+                      onReview={(userId, approvalStatus) =>
+                        handleReviewRsvp(meeting.id, userId, approvalStatus)
+                      }
+                    />
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">

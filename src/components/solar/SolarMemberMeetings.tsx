@@ -8,8 +8,9 @@ import {
   ExternalLink,
   Video,
 } from "lucide-react";
-import { getMeetingAudienceLabel } from "@/lib/data/solar-meetings";
+import { getMeetingAudienceLabel, type SolarRsvpStatus } from "@/lib/data/solar-meetings";
 import type { SolarMemberMeetingItem } from "@/lib/server/solar-member-status";
+import SolarRsvpControls from "./SolarRsvpControls";
 
 function getMeetingTimingState(meeting: SolarMemberMeetingItem, isAr: boolean) {
   const now = Date.now();
@@ -68,6 +69,27 @@ export default function SolarMemberMeetings({
       .catch(() => {
         // ignore network error
       });
+  };
+
+  const handleRsvp = async (
+    meetingId: string,
+    status: SolarRsvpStatus,
+    reason?: string,
+  ): Promise<boolean> => {
+    try {
+      const res = await fetch("/api/solar/meetings/rsvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ meetingId, status, reason }),
+      });
+      if (res.ok) {
+        onAttended();
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
   };
 
   return (
@@ -163,6 +185,12 @@ export default function SolarMemberMeetings({
                 <ExternalLink size={14} />
                 {isAr ? "دخول الاجتماع" : "Join Meeting"}
               </a>
+
+              <SolarRsvpControls
+                myRsvp={meeting.myRsvp}
+                isAr={isAr}
+                onSubmit={(status, reason) => handleRsvp(meeting.id, status, reason)}
+              />
             </article>
           );
         })}

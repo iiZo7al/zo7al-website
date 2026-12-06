@@ -1,4 +1,4 @@
-import type { SolarMeetingAudience } from "./solar-meetings";
+import type { SolarEventRsvp, SolarMeetingAudience } from "./solar-meetings";
 
 export const SOLAR_TEAM_CLIPS_DEFAULT_URL = "https://discord.gg/J5wsG8AN4j";
 
@@ -8,5 +8,8 @@ export type SolarTeamClip = {
   description: string;
   audience: SolarMeetingAudience;
   discordUrl: string;
+  scheduledAt?: string;
+  endsAt?: string;
+  rsvps?: SolarEventRsvp[];
   createdAt: string;
 };
