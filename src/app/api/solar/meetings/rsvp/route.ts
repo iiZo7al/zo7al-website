@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       meetingId,
       memberId: memberRecord?.id ?? "",
       userId: user.id,
-      memberName: memberRecord?.name ?? user.name ?? "عضو Solar",
+      memberName: memberRecord?.name ?? user.email?.split("@")[0] ?? "عضو Solar",
       memberRank: memberRecord?.rank ?? "",
       status,
       reason,
