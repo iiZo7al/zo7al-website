@@ -10,7 +10,6 @@ import {
   getDefaultMeetingDiscordUrl,
   type SolarMeeting,
   type SolarMeetingAudience,
-  type SolarMeetingAttendanceStatus,
 } from "@/lib/data/solar-meetings";
 
 const CACHE_KEY = "solar_meetings";
@@ -69,24 +68,6 @@ function sanitizeMeeting(raw: unknown): SolarMeeting | null {
       ? new Date(r.createdAt).toISOString()
       : new Date().toISOString();
 
-  const attendanceRaw = r.attendance;
-  let attendance: Record<string, { status: SolarMeetingAttendanceStatus; reason?: string }> | undefined;
-  if (attendanceRaw && typeof attendanceRaw === "object") {
-    attendance = {};
-    for (const [key, value] of Object.entries(attendanceRaw)) {
-      if (value && typeof value === "object") {
-        const v = value as Record<string, unknown>;
-        const status = typeof v.status === "string" ? v.status : "attending";
-        if (["attending", "maybe", "not_attending"].includes(status)) {
-          attendance[key] = {
-            status: status as SolarMeetingAttendanceStatus,
-            reason: typeof v.reason === "string" ? v.reason : undefined,
-          };
-        }
-      }
-    }
-  }
-
   return {
     id,
     title,
@@ -97,7 +78,6 @@ function sanitizeMeeting(raw: unknown): SolarMeeting | null {
     ...(endsAt ? { endsAt } : {}),
     attendedMemberIds: sanitizeStringArray(r.attendedMemberIds),
     attendedUserIds: sanitizeStringArray(r.attendedUserIds),
-    attendance,
     autoWarnProcessed: r.autoWarnProcessed === true,
     ...(typeof r.warnedCount === "number" ? { warnedCount: r.warnedCount } : {}),
     createdAt,
@@ -251,7 +231,6 @@ export async function createSolarMeeting(input: {
     ...(endsAt ? { endsAt } : {}),
     attendedMemberIds: [],
     attendedUserIds: [],
-    attendance: {},
     autoWarnProcessed: false,
     createdAt: new Date().toISOString(),
   };
@@ -265,8 +244,6 @@ export async function recordSolarMeetingAttendance(input: {
   meetingId: string;
   memberId?: string;
   userId: string;
-  status?: SolarMeetingAttendanceStatus;
-  reason?: string;
 }): Promise<boolean> {
   const existing = await readRawMeetings();
   const idx = existing.findIndex((m) => m.id === input.meetingId);
@@ -275,25 +252,15 @@ export async function recordSolarMeetingAttendance(input: {
   const target = existing[idx];
   const attendedMemberIds = new Set(target.attendedMemberIds ?? []);
   const attendedUserIds = new Set(target.attendedUserIds ?? []);
-  const attendance = { ...(target.attendance ?? {}) };
 
   if (input.memberId) attendedMemberIds.add(input.memberId);
   if (input.userId) attendedUserIds.add(input.userId);
-
-  // Update attendance record with status and reason
-  if (input.memberId && input.status) {
-    attendance[input.memberId] = {
-      status: input.status,
-      reason: input.reason?.trim() || undefined,
-    };
-  }
 
   const updated = [...existing];
   updated[idx] = {
     ...target,
     attendedMemberIds: Array.from(attendedMemberIds),
     attendedUserIds: Array.from(attendedUserIds),
-    attendance,
   };
 
   await saveMeetings(updated);
