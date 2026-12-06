@@ -57,7 +57,19 @@ export const SOLAR_MEETING_AUDIENCES = [
 
 export type SolarMeetingAudience = (typeof SOLAR_MEETING_AUDIENCES)[number]["id"];
 
-export type SolarMeetingAttendanceStatus = "attending" | "maybe" | "not_attending";
+export type SolarRsvpStatus = "attending" | "maybe" | "not_attending";
+export type SolarRsvpApprovalStatus = "pending" | "approved" | "rejected";
+
+export type SolarEventRsvp = {
+  memberId: string;
+  userId: string;
+  memberName: string;
+  memberRank: string;
+  status: SolarRsvpStatus;
+  reason?: string;
+  approvalStatus?: SolarRsvpApprovalStatus;
+  updatedAt: string;
+};
 
 export type SolarMeeting = {
   id: string;
@@ -69,7 +81,8 @@ export type SolarMeeting = {
   endsAt?: string;
   attendedMemberIds?: string[];
   attendedUserIds?: string[];
-  attendance?: Record<string, { status: SolarMeetingAttendanceStatus; reason?: string }>;
+  warnedUserIds?: string[];
+  rsvps?: SolarEventRsvp[];
   autoWarnProcessed?: boolean;
   warnedCount?: number;
   createdAt: string;

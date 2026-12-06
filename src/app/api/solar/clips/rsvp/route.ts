@@ -1,9 +1,9 @@
 import { accountHeaders, accountUser } from "@/lib/server/account-auth";
 import { privateHeaders, readJSON, sameOrigin } from "@/lib/server/site-security";
 import { getSolarMembers } from "@/lib/server/solar-members";
-import { recordSolarTeamClipAttendance } from "@/lib/server/solar-clips";
+import { submitSolarClipRsvp } from "@/lib/server/solar-clips";
 import { isAcceptedSolarMember } from "@/lib/server/solar-member-status";
-import type { SolarClipAttendanceStatus } from "@/lib/data/solar-clips";
+import type { SolarRsvpStatus } from "@/lib/data/solar-meetings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,28 +25,45 @@ export async function POST(request: Request) {
       return Response.json({ error: "FORBIDDEN" }, { status: 403, headers: privateHeaders });
     }
 
-    const body = (await readJSON(request, 4000)) as { clipId?: string; status?: SolarClipAttendanceStatus };
+    const body = (await readJSON(request, 8000)) as {
+      clipId?: string;
+      status?: SolarRsvpStatus;
+      reason?: string;
+    };
+
     const clipId = typeof body?.clipId === "string" ? body.clipId.trim() : "";
-    const status = typeof body?.status === "string" ? body.status : undefined;
-    if (!clipId || !status || !["attending", "maybe", "not_attending"].includes(status)) {
+    const status = body?.status;
+    const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
+
+    if (
+      !clipId ||
+      (status !== "attending" && status !== "maybe" && status !== "not_attending")
+    ) {
       return Response.json({ error: "INVALID" }, { status: 400, headers: privateHeaders });
+    }
+
+    if ((status === "maybe" || status === "not_attending") && !reason) {
+      return Response.json({ error: "REASON_REQUIRED" }, { status: 400, headers: privateHeaders });
     }
 
     const members = await getSolarMembers();
     const memberRecord = members.find((m) => m.userId === user.id);
 
-    const recorded = await recordSolarTeamClipAttendance({
+    const rsvp = await submitSolarClipRsvp({
       clipId,
-      memberId: memberRecord?.id,
+      memberId: memberRecord?.id ?? "",
       userId: user.id,
+      memberName: memberRecord?.name ?? user.name ?? "عضو Solar",
+      memberRank: memberRecord?.rank ?? "",
       status,
+      reason,
     });
 
-    if (!recorded) {
+    if (!rsvp) {
       return Response.json({ error: "NOT_FOUND" }, { status: 404, headers: privateHeaders });
     }
 
-    return Response.json({ ok: true }, { headers: privateHeaders });
+    return Response.json({ ok: true, rsvp }, { headers: privateHeaders });
   } catch {
     return Response.json({ error: "UNAVAILABLE" }, { status: 503, headers: privateHeaders });
   }

@@ -4,6 +4,7 @@ import {
   createSolarTeamClip,
   deleteSolarTeamClip,
   getSolarTeamClips,
+  reviewSolarClipRsvp,
 } from "@/lib/server/solar-clips";
 import type { SolarMeetingAudience } from "@/lib/data/solar-meetings";
 
@@ -56,6 +57,42 @@ export async function POST(request: Request) {
     });
     if (!clip) {
       return Response.json({ error: "INVALID" }, { status: 400, headers: privateHeaders });
+    }
+    return Response.json({ ok: true, clip }, { headers: privateHeaders });
+  } catch {
+    return Response.json({ error: "UNAVAILABLE" }, { status: 503, headers: privateHeaders });
+  }
+}
+
+export async function PATCH(request: Request) {
+  if (!(await hasAdminSession(request, "solar"))) {
+    return Response.json({ error: "UNAUTHORIZED" }, { status: 401, headers: privateHeaders });
+  }
+  if (!sameOrigin(request)) {
+    return Response.json({ error: "INVALID" }, { status: 403, headers: privateHeaders });
+  }
+  try {
+    const body = (await readJSON(request, 8000)) as {
+      clipId?: string;
+      userId?: string;
+      approvalStatus?: "approved" | "rejected";
+    };
+    if (
+      !body ||
+      typeof body.clipId !== "string" ||
+      typeof body.userId !== "string" ||
+      (body.approvalStatus !== "approved" && body.approvalStatus !== "rejected")
+    ) {
+      return Response.json({ error: "INVALID" }, { status: 400, headers: privateHeaders });
+    }
+
+    const clip = await reviewSolarClipRsvp({
+      clipId: body.clipId.trim(),
+      userId: body.userId.trim(),
+      approvalStatus: body.approvalStatus,
+    });
+    if (!clip) {
+      return Response.json({ error: "NOT_FOUND" }, { status: 404, headers: privateHeaders });
     }
     return Response.json({ ok: true, clip }, { headers: privateHeaders });
   } catch {

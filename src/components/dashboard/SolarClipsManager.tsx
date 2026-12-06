@@ -3,19 +3,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import {
-  CalendarClock,
+  CalendarDays,
   Clapperboard,
+  Clock,
   ExternalLink,
   Link2,
   Plus,
   RefreshCw,
   Trash2,
-  Users,
-  CheckCircle2,
-  HelpCircle,
-  XCircle,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
+import SolarEventRsvpList from "./SolarEventRsvpList";
 import {
   SOLAR_MEETING_AUDIENCES,
   getMeetingAudienceLabel,
@@ -24,8 +22,12 @@ import {
 import {
   SOLAR_TEAM_CLIPS_DEFAULT_URL,
   type SolarTeamClip,
-  type SolarClipAttendanceStatus,
 } from "@/lib/data/solar-clips";
+
+function toLocalDateTimeInput(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
 
 export default function SolarClipsManager({
   onExpired,
@@ -47,8 +49,11 @@ export default function SolarClipsManager({
   const [description, setDescription] = useState("");
   const [audience, setAudience] = useState<SolarMeetingAudience>("general");
   const [discordUrl, setDiscordUrl] = useState(SOLAR_TEAM_CLIPS_DEFAULT_URL);
-  const [scheduledAt, setScheduledAt] = useState("");
-  const [endsAt, setEndsAt] = useState("");
+  const [scheduledAt, setScheduledAt] = useState(() =>
+    toLocalDateTimeInput(new Date(Date.now() + 30 * 60 * 1000)),
+  );
+  const [durationMinutes, setDurationMinutes] = useState<number>(60);
+  const [customEndsAt, setCustomEndsAt] = useState("");
 
   const loadClips = useCallback(async () => {
     setLoading(true);
@@ -73,14 +78,31 @@ export default function SolarClipsManager({
     loadClips();
   }, [loadClips]);
 
+  const setTodayTime = (hoursFromNow: number) => {
+    const d = new Date(Date.now() + hoursFromNow * 60 * 60 * 1000);
+    setScheduledAt(toLocalDateTimeInput(d));
+  };
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setMessage(null);
 
     if (!title.trim()) {
-      setError(isAr ? "يرجى إدخال عنوان المقطع / التوجيه." : "Please enter a title.");
+      setError(isAr ? "يرجى إدخال عنوان موعد التصوير." : "Please enter a title.");
       return;
+    }
+
+    let resolvedEndsAt: string | undefined;
+    if (scheduledAt) {
+      if (durationMinutes === -1 && customEndsAt) {
+        resolvedEndsAt = new Date(customEndsAt).toISOString();
+      } else {
+        const startMs = Date.parse(scheduledAt);
+        if (Number.isFinite(startMs)) {
+          resolvedEndsAt = new Date(startMs + durationMinutes * 60 * 1000).toISOString();
+        }
+      }
     }
 
     setSaving(true);
@@ -93,8 +115,8 @@ export default function SolarClipsManager({
           description: description.trim(),
           audience,
           discordUrl: discordUrl.trim() || SOLAR_TEAM_CLIPS_DEFAULT_URL,
-          scheduledAt: scheduledAt || undefined,
-          endsAt: endsAt || undefined,
+          scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : undefined,
+          endsAt: resolvedEndsAt,
         }),
       });
       if (res.status === 401) {
@@ -108,9 +130,8 @@ export default function SolarClipsManager({
       }
       setTitle("");
       setDescription("");
-      setScheduledAt("");
-      setEndsAt("");
-      setMessage(isAr ? "تمت إضافة مقطع الفريق بنجاح." : "Team clip added successfully.");
+      setCustomEndsAt("");
+      setMessage(isAr ? "تمت إضافة موعد التصوير (مقاطع الفريق) بنجاح." : "Team clip added successfully.");
       await loadClips();
     } catch {
       setError(isAr ? "حدث خطأ أثناء الاتصال بالخادم." : "Network error while saving.");
@@ -138,6 +159,25 @@ export default function SolarClipsManager({
     }
   };
 
+  const handleReviewRsvp = async (
+    clipId: string,
+    userId: string,
+    approvalStatus: "approved" | "rejected",
+  ) => {
+    const res = await fetch("/api/admin/solar/clips", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clipId, userId, approvalStatus }),
+    });
+    if (res.status === 401) {
+      onExpired();
+      return;
+    }
+    if (res.ok) {
+      await loadClips();
+    }
+  };
+
   return (
     <div className="space-y-6" dir={dir}>
       <section className="dash-panel card-glow rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
@@ -148,12 +188,12 @@ export default function SolarClipsManager({
             </span>
             <div>
               <h2 className="text-xl font-bold text-[var(--text)]">
-                {isAr ? "مقاطع الفريق" : "Team Clips"}
+                {isAr ? "مقاطع الفريق (مواعيد التصوير)" : "Team Clips (Filming Schedule)"}
               </h2>
               <p className="mt-0.5 text-sm text-[var(--text-muted)]">
                 {isAr
-                  ? "أضف قسم مقاطع الفريق وحدد الفئة المستهدفة ليظهر لهم زر الدخول لقناة المقاطع."
-                  : "Publish team clip announcements targeted to specific ranks with a Discord channel button."}
+                  ? "حدد موعد التصوير اليوم والفئة المستهدفة ليظهر للأعضاء مع خيارات الحضور (سأحضر / ممكن / لن أحضر) بدون إنذارات تلقائية."
+                  : "Schedule team filming sessions with RSVP options (no automatic warnings)."}
               </p>
             </div>
           </div>
@@ -172,13 +212,13 @@ export default function SolarClipsManager({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-[var(--text-muted)]">
-                {isAr ? "العنوان *" : "Title *"}
+                {isAr ? "عنوان موعد التصوير *" : "Title *"}
               </span>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder={isAr ? "مثال: إرسال مقاطع الفريق الأسبوعية" : "e.g. Submit Weekly Team Clips"}
+                placeholder={isAr ? "مثال: تصوير مقطع الفريق اليوم" : "e.g. Today's Team Clip Filming"}
                 maxLength={160}
                 className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
                 required
@@ -202,11 +242,36 @@ export default function SolarClipsManager({
               </select>
             </label>
 
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
-                <CalendarClock size={13} />
-                {isAr ? "موعد التصوير (اختياري)" : "Shoot Date/Time (Optional)"}
-              </span>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
+                  <CalendarDays size={13} />
+                  {isAr ? "بداية التصوير (اليوم / الوقت)" : "Filming Start Time"}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setTodayTime(0.5)}
+                    className="rounded-lg border border-[var(--border)] px-2 py-0.5 text-[11px] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                  >
+                    {isAr ? "بعد 30 د" : "+30m"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTodayTime(1)}
+                    className="rounded-lg border border-[var(--border)] px-2 py-0.5 text-[11px] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                  >
+                    {isAr ? "بعد ساعة" : "+1h"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTodayTime(3)}
+                    className="rounded-lg border border-[var(--border)] px-2 py-0.5 text-[11px] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                  >
+                    {isAr ? "بعد 3 س" : "+3h"}
+                  </button>
+                </div>
+              </div>
               <input
                 type="datetime-local"
                 dir="ltr"
@@ -214,21 +279,40 @@ export default function SolarClipsManager({
                 onChange={(e) => setScheduledAt(e.target.value)}
                 className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
               />
-            </label>
+            </div>
 
             <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
-                <CalendarClock size={13} />
-                {isAr ? "وقت الانتهاء (اختياري)" : "End Time (Optional)"}
+                <Clock size={13} />
+                {isAr ? "مدة التصوير" : "Filming Duration"}
               </span>
-              <input
-                type="datetime-local"
-                dir="ltr"
-                value={endsAt}
-                onChange={(e) => setEndsAt(e.target.value)}
+              <select
+                value={durationMinutes}
+                onChange={(e) => setDurationMinutes(Number(e.target.value))}
                 className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
-              />
+              >
+                <option value={15}>{isAr ? "15 دقيقة" : "15 minutes"}</option>
+                <option value={30}>{isAr ? "30 دقيقة" : "30 minutes"}</option>
+                <option value={60}>{isAr ? "ساعة واحدة" : "1 hour"}</option>
+                <option value={120}>{isAr ? "ساعتان" : "2 hours"}</option>
+                <option value={-1}>{isAr ? "وقت انتهاء مخصص" : "Custom end time"}</option>
+              </select>
             </label>
+
+            {durationMinutes === -1 && (
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[var(--text-muted)]">
+                  {isAr ? "وقت انتهاء التصوير" : "Filming End Time"}
+                </span>
+                <input
+                  type="datetime-local"
+                  dir="ltr"
+                  value={customEndsAt}
+                  onChange={(e) => setCustomEndsAt(e.target.value)}
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
+                />
+              </label>
+            )}
 
             <label className="block space-y-1.5 md:col-span-2">
               <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
@@ -256,7 +340,7 @@ export default function SolarClipsManager({
               maxLength={1500}
               placeholder={
                 isAr
-                  ? "اكتب تعليمات أو شروط مقاطع الفريق..."
+                  ? "اكتب تعليمات أو تفاصيل التصوير..."
                   : "Optional instructions or clip guidelines..."
               }
               className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
@@ -287,8 +371,8 @@ export default function SolarClipsManager({
                   ? "جاري الإضافة..."
                   : "Adding..."
                 : isAr
-                  ? "إضافة للقائمة"
-                  : "Add Team Clip"}
+                  ? "إضافة موعد التصوير"
+                  : "Add Filming Session"}
             </button>
           </div>
         </form>
@@ -310,11 +394,6 @@ export default function SolarClipsManager({
         ) : (
           <div className="space-y-3">
             {clips.map((clip) => {
-              const attendance = clip.attendance ?? {};
-              const attendingCount = Object.values(attendance).filter(s => s === "attending").length;
-              const maybeCount = Object.values(attendance).filter(s => s === "maybe").length;
-              const notAttendingCount = Object.values(attendance).filter(s => s === "not_attending").length;
-
               const formattedStart = clip.scheduledAt
                 ? new Intl.DateTimeFormat(locale, {
                     dateStyle: "medium",
@@ -342,15 +421,9 @@ export default function SolarClipsManager({
                       </span>
                     </div>
 
-                    {clip.description && (
-                      <p className="text-xs text-[var(--text-muted)] whitespace-pre-wrap leading-relaxed">
-                        {clip.description}
-                      </p>
-                    )}
-
-                    {(formattedStart || formattedEnd) && (
-                      <p className="text-xs font-medium text-[var(--accent)]/80 flex items-center gap-1.5">
-                        <CalendarClock size={13} />
+                    {formattedStart && (
+                      <p className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
+                        <CalendarDays size={13} />
                         <span dir="ltr">
                           {formattedStart}
                           {formattedEnd ? ` → ${formattedEnd}` : ""}
@@ -358,29 +431,23 @@ export default function SolarClipsManager({
                       </p>
                     )}
 
+                    {clip.description && (
+                      <p className="text-xs text-[var(--text-muted)] whitespace-pre-wrap leading-relaxed">
+                        {clip.description}
+                      </p>
+                    )}
+
                     <p className="text-[11px] text-[var(--text-muted)] truncate" dir="ltr">
                       {clip.discordUrl}
                     </p>
 
-                    {Object.keys(attendance).length > 0 && (
-                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 text-emerald-400 px-2.5 py-0.5 text-[11px] font-semibold">
-                          <CheckCircle2 size={11} />
-                          {attendingCount}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-400 px-2.5 py-0.5 text-[11px] font-semibold">
-                          <HelpCircle size={11} />
-                          {maybeCount}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 text-rose-400 px-2.5 py-0.5 text-[11px] font-semibold">
-                          <XCircle size={11} />
-                          {notAttendingCount}
-                        </span>
-                        <span className="text-[11px] text-[var(--text-muted)] ml-auto">
-                          {isAr ? "إجمالي الحضور:" : "Total:"} {Object.keys(attendance).length}
-                        </span>
-                      </div>
-                    )}
+                    <SolarEventRsvpList
+                      rsvps={clip.rsvps ?? []}
+                      isAr={isAr}
+                      onReview={(userId, approvalStatus) =>
+                        handleReviewRsvp(clip.id, userId, approvalStatus)
+                      }
+                    />
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">

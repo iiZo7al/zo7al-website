@@ -3,7 +3,6 @@ import { privateHeaders, readJSON, sameOrigin } from "@/lib/server/site-security
 import { getSolarMembers } from "@/lib/server/solar-members";
 import { recordSolarMeetingAttendance } from "@/lib/server/solar-meetings";
 import { isAcceptedSolarMember } from "@/lib/server/solar-member-status";
-import type { SolarMeetingAttendanceStatus } from "@/lib/data/solar-meetings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,22 +24,10 @@ export async function POST(request: Request) {
       return Response.json({ error: "FORBIDDEN" }, { status: 403, headers: privateHeaders });
     }
 
-    const body = (await readJSON(request, 4000)) as {
-      meetingId?: string;
-      status?: SolarMeetingAttendanceStatus;
-      reason?: string;
-    };
+    const body = (await readJSON(request, 4000)) as { meetingId?: string };
     const meetingId = typeof body?.meetingId === "string" ? body.meetingId.trim() : "";
-    const status = typeof body?.status === "string" ? body.status : undefined;
-    const reason = typeof body?.reason === "string" ? body.reason.trim() : undefined;
-
-    if (!meetingId || !status || !["attending", "maybe", "not_attending"].includes(status)) {
+    if (!meetingId) {
       return Response.json({ error: "INVALID" }, { status: 400, headers: privateHeaders });
-    }
-
-    // Require reason for "maybe" and "not_attending"
-    if ((status === "maybe" || status === "not_attending") && !reason) {
-      return Response.json({ error: "REASON_REQUIRED" }, { status: 400, headers: privateHeaders });
     }
 
     const members = await getSolarMembers();
@@ -50,8 +37,6 @@ export async function POST(request: Request) {
       meetingId,
       memberId: memberRecord?.id,
       userId: user.id,
-      status,
-      reason,
     });
 
     if (!recorded) {

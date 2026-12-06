@@ -5,7 +5,11 @@ import { getSolarMeetings } from "./solar-meetings";
 import { getSolarTeamClips } from "./solar-clips";
 import { getSolarCreatorRequests } from "./solar-creator-requests";
 import { getSolarSettings } from "./solar-settings";
-import { doesRankMatchMeetingAudience, type SolarMeeting } from "@/lib/data/solar-meetings";
+import {
+  doesRankMatchMeetingAudience,
+  type SolarEventRsvp,
+  type SolarMeeting,
+} from "@/lib/data/solar-meetings";
 import type { SolarTeamClip } from "@/lib/data/solar-clips";
 import {
   getSolarProductionRole,
@@ -45,6 +49,11 @@ export interface SolarCreatorRequestsState {
 
 export interface SolarMemberMeetingItem extends SolarMeeting {
   hasAttended: boolean;
+  myRsvp: SolarEventRsvp | null;
+}
+
+export interface SolarMemberClipItem extends SolarTeamClip {
+  myRsvp: SolarEventRsvp | null;
 }
 
 export interface SolarUserStatus {
@@ -59,7 +68,7 @@ export interface SolarUserStatus {
   leaveRequests: SolarLeaveRequestSummary[];
   warningPledges: SolarWarningPledge[];
   meetings: SolarMemberMeetingItem[];
-  clips: SolarTeamClip[];
+  clips: SolarMemberClipItem[];
   creatorRequests: SolarCreatorRequestsState;
 }
 
@@ -179,6 +188,7 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
           const hasAttended =
             attendedUsers.includes(userId) ||
             (memberRecord ? attendedMembers.includes(memberRecord.id) : false);
+          const myRsvp = (m.rsvps ?? []).find((r) => r.userId === userId) ?? null;
           return {
             id: m.id,
             title: m.title,
@@ -190,14 +200,30 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
             autoWarnProcessed: m.autoWarnProcessed,
             createdAt: m.createdAt,
             hasAttended,
+            myRsvp,
           };
         })
     : [];
 
-  const clips: SolarTeamClip[] = isMember
-    ? allClips.filter((c) =>
-        doesRankMatchMeetingAudience(memberRank, c.audience, customAdminLabels),
-      )
+  const clips: SolarMemberClipItem[] = isMember
+    ? allClips
+        .filter((c) =>
+          doesRankMatchMeetingAudience(memberRank, c.audience, customAdminLabels),
+        )
+        .map((c) => {
+          const myRsvp = (c.rsvps ?? []).find((r) => r.userId === userId) ?? null;
+          return {
+            id: c.id,
+            title: c.title,
+            description: c.description,
+            audience: c.audience,
+            discordUrl: c.discordUrl,
+            ...(c.scheduledAt ? { scheduledAt: c.scheduledAt } : {}),
+            ...(c.endsAt ? { endsAt: c.endsAt } : {}),
+            createdAt: c.createdAt,
+            myRsvp,
+          };
+        })
     : [];
 
   const canSend = memberRecord ? isSolarContentCreator(memberRecord.rank) : false;

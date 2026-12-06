@@ -8,13 +8,17 @@ import {
   SOLAR_MEETING_AUDIENCES,
   doesRankMatchMeetingAudience,
   getDefaultMeetingDiscordUrl,
+  type SolarEventRsvp,
   type SolarMeeting,
   type SolarMeetingAudience,
-  type SolarMeetingAttendanceStatus,
+  type SolarRsvpApprovalStatus,
+  type SolarRsvpStatus,
 } from "@/lib/data/solar-meetings";
 
 const CACHE_KEY = "solar_meetings";
 const VALID_AUDIENCES = new Set<string>(SOLAR_MEETING_AUDIENCES.map((a) => a.id));
+const VALID_RSVP_STATUSES = new Set<string>(["attending", "maybe", "not_attending"]);
+const VALID_APPROVAL_STATUSES = new Set<string>(["pending", "approved", "rejected"]);
 
 function safeDiscordUrl(raw: unknown, audience: SolarMeetingAudience): string {
   if (typeof raw === "string") {
@@ -40,6 +44,54 @@ function sanitizeStringArray(raw: unknown): string[] {
       raw.filter((v): v is string => typeof v === "string" && v.trim().length > 0).map((v) => v.trim()),
     ),
   );
+}
+
+export function sanitizeRsvps(raw: unknown): SolarEventRsvp[] {
+  if (!Array.isArray(raw)) return [];
+  const out: SolarEventRsvp[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const r = item as Record<string, unknown>;
+    const userId = typeof r.userId === "string" ? r.userId.trim() : "";
+    const memberId = typeof r.memberId === "string" ? r.memberId.trim() : "";
+    const memberName = typeof r.memberName === "string" ? r.memberName.trim().slice(0, 80) : "";
+    const memberRank = typeof r.memberRank === "string" ? r.memberRank.trim().slice(0, 80) : "";
+    const status =
+      typeof r.status === "string" && VALID_RSVP_STATUSES.has(r.status)
+        ? (r.status as SolarRsvpStatus)
+        : null;
+    if (!userId || !memberName || !status || seen.has(userId)) continue;
+    seen.add(userId);
+
+    const reason =
+      typeof r.reason === "string" && r.reason.trim()
+        ? r.reason.trim().slice(0, 500)
+        : undefined;
+    const approvalStatus =
+      status === "not_attending" &&
+      typeof r.approvalStatus === "string" &&
+      VALID_APPROVAL_STATUSES.has(r.approvalStatus)
+        ? (r.approvalStatus as SolarRsvpApprovalStatus)
+        : status === "not_attending"
+          ? "pending"
+          : undefined;
+
+    out.push({
+      memberId,
+      userId,
+      memberName,
+      memberRank,
+      status,
+      ...(reason ? { reason } : {}),
+      ...(approvalStatus ? { approvalStatus } : {}),
+      updatedAt:
+        typeof r.updatedAt === "string" && Number.isFinite(Date.parse(r.updatedAt))
+          ? new Date(r.updatedAt).toISOString()
+          : new Date().toISOString(),
+    });
+  }
+  return out;
 }
 
 function sanitizeMeeting(raw: unknown): SolarMeeting | null {
@@ -69,24 +121,6 @@ function sanitizeMeeting(raw: unknown): SolarMeeting | null {
       ? new Date(r.createdAt).toISOString()
       : new Date().toISOString();
 
-  const attendanceRaw = r.attendance;
-  let attendance: Record<string, { status: SolarMeetingAttendanceStatus; reason?: string }> | undefined;
-  if (attendanceRaw && typeof attendanceRaw === "object") {
-    attendance = {};
-    for (const [key, value] of Object.entries(attendanceRaw)) {
-      if (value && typeof value === "object") {
-        const v = value as Record<string, unknown>;
-        const status = typeof v.status === "string" ? v.status : "attending";
-        if (["attending", "maybe", "not_attending"].includes(status)) {
-          attendance[key] = {
-            status: status as SolarMeetingAttendanceStatus,
-            reason: typeof v.reason === "string" ? v.reason : undefined,
-          };
-        }
-      }
-    }
-  }
-
   return {
     id,
     title,
@@ -97,7 +131,8 @@ function sanitizeMeeting(raw: unknown): SolarMeeting | null {
     ...(endsAt ? { endsAt } : {}),
     attendedMemberIds: sanitizeStringArray(r.attendedMemberIds),
     attendedUserIds: sanitizeStringArray(r.attendedUserIds),
-    attendance,
+    warnedUserIds: sanitizeStringArray(r.warnedUserIds),
+    rsvps: sanitizeRsvps(r.rsvps),
     autoWarnProcessed: r.autoWarnProcessed === true,
     ...(typeof r.warnedCount === "number" ? { warnedCount: r.warnedCount } : {}),
     createdAt,
@@ -172,6 +207,8 @@ export async function processExpiredMeetingsAutoWarnings(
 
       const attendedMembers = new Set(m.attendedMemberIds ?? []);
       const attendedUsers = new Set(m.attendedUserIds ?? []);
+      const warnedUsers = new Set(m.warnedUserIds ?? []);
+      const rsvpByUser = new Map((m.rsvps ?? []).map((r) => [r.userId, r]));
 
       const absentMembers = members.filter((member) => {
         if (!doesRankMatchMeetingAudience(member.rank, m.audience, customAdminLabels)) {
@@ -179,23 +216,34 @@ export async function processExpiredMeetingsAutoWarnings(
         }
         if (attendedMembers.has(member.id)) return false;
         if (member.userId && attendedUsers.has(member.userId)) return false;
+
+        // Excused if not_attending was approved by admin
+        const rsvp = member.userId ? rsvpByUser.get(member.userId) : undefined;
+        if (rsvp && rsvp.status === "not_attending" && rsvp.approvalStatus === "approved") {
+          return false;
+        }
         return true;
       });
 
       let warnedCount = 0;
       for (const member of absentMembers) {
+        if (member.userId && warnedUsers.has(member.userId)) continue;
         const created = await createSolarWarningPledge({
           memberId: member.id,
           reason: `عدم حضور الاجتماع: ${m.title}`,
           durationKey: "7_days",
         });
-        if (created) warnedCount++;
+        if (created) {
+          warnedCount++;
+          if (member.userId) warnedUsers.add(member.userId);
+        }
       }
 
       updated[i] = {
         ...m,
         autoWarnProcessed: true,
-        warnedCount,
+        warnedCount: warnedUsers.size || warnedCount,
+        warnedUserIds: Array.from(warnedUsers),
       };
       changed = true;
     }
@@ -251,7 +299,8 @@ export async function createSolarMeeting(input: {
     ...(endsAt ? { endsAt } : {}),
     attendedMemberIds: [],
     attendedUserIds: [],
-    attendance: {},
+    warnedUserIds: [],
+    rsvps: [],
     autoWarnProcessed: false,
     createdAt: new Date().toISOString(),
   };
@@ -265,8 +314,6 @@ export async function recordSolarMeetingAttendance(input: {
   meetingId: string;
   memberId?: string;
   userId: string;
-  status?: SolarMeetingAttendanceStatus;
-  reason?: string;
 }): Promise<boolean> {
   const existing = await readRawMeetings();
   const idx = existing.findIndex((m) => m.id === input.meetingId);
@@ -275,29 +322,126 @@ export async function recordSolarMeetingAttendance(input: {
   const target = existing[idx];
   const attendedMemberIds = new Set(target.attendedMemberIds ?? []);
   const attendedUserIds = new Set(target.attendedUserIds ?? []);
-  const attendance = { ...(target.attendance ?? {}) };
 
   if (input.memberId) attendedMemberIds.add(input.memberId);
   if (input.userId) attendedUserIds.add(input.userId);
-
-  // Update attendance record with status and reason
-  if (input.memberId && input.status) {
-    attendance[input.memberId] = {
-      status: input.status,
-      reason: input.reason?.trim() || undefined,
-    };
-  }
 
   const updated = [...existing];
   updated[idx] = {
     ...target,
     attendedMemberIds: Array.from(attendedMemberIds),
     attendedUserIds: Array.from(attendedUserIds),
-    attendance,
   };
 
   await saveMeetings(updated);
   return true;
+}
+
+export async function submitSolarMeetingRsvp(input: {
+  meetingId: string;
+  memberId: string;
+  userId: string;
+  memberName: string;
+  memberRank: string;
+  status: SolarRsvpStatus;
+  reason?: string;
+}): Promise<SolarEventRsvp | null> {
+  if (!VALID_RSVP_STATUSES.has(input.status)) return null;
+  const reason = (input.reason ?? "").trim().slice(0, 500);
+  if ((input.status === "maybe" || input.status === "not_attending") && !reason) {
+    return null;
+  }
+
+  const existing = await readRawMeetings();
+  const idx = existing.findIndex((m) => m.id === input.meetingId);
+  if (idx === -1) return null;
+
+  const target = existing[idx];
+  const entry: SolarEventRsvp = {
+    memberId: input.memberId,
+    userId: input.userId,
+    memberName: input.memberName,
+    memberRank: input.memberRank,
+    status: input.status,
+    ...(reason ? { reason } : {}),
+    ...(input.status === "not_attending" ? { approvalStatus: "pending" } : {}),
+    updatedAt: new Date().toISOString(),
+  };
+
+  const nextRsvps = [
+    entry,
+    ...(target.rsvps ?? []).filter((r) => r.userId !== input.userId),
+  ];
+
+  const updated = [...existing];
+  updated[idx] = { ...target, rsvps: nextRsvps };
+  await saveMeetings(updated);
+  return entry;
+}
+
+export async function reviewSolarMeetingRsvp(input: {
+  meetingId: string;
+  userId: string;
+  approvalStatus: "approved" | "rejected";
+}): Promise<SolarMeeting | null> {
+  if (input.approvalStatus !== "approved" && input.approvalStatus !== "rejected") {
+    return null;
+  }
+
+  const existing = await readRawMeetings();
+  const idx = existing.findIndex((m) => m.id === input.meetingId);
+  if (idx === -1) return null;
+
+  const target = existing[idx];
+  const rsvps = [...(target.rsvps ?? [])];
+  const rIdx = rsvps.findIndex(
+    (r) => r.userId === input.userId && r.status === "not_attending",
+  );
+  if (rIdx === -1) return null;
+
+  const targetRsvp = rsvps[rIdx];
+  rsvps[rIdx] = {
+    ...targetRsvp,
+    approvalStatus: input.approvalStatus,
+    updatedAt: new Date().toISOString(),
+  };
+
+  const warnedUserIds = new Set(target.warnedUserIds ?? []);
+  const attendedUsers = new Set(target.attendedUserIds ?? []);
+  const attendedMembers = new Set(target.attendedMemberIds ?? []);
+  const endMs = getMeetingEndTimestamp(target);
+
+  // If rejected after the meeting already ended and member didn't attend, warn immediately
+  if (
+    input.approvalStatus === "rejected" &&
+    endMs !== null &&
+    Date.now() > endMs &&
+    !attendedUsers.has(input.userId) &&
+    !(targetRsvp.memberId && attendedMembers.has(targetRsvp.memberId)) &&
+    !warnedUserIds.has(input.userId) &&
+    targetRsvp.memberId
+  ) {
+    const created = await createSolarWarningPledge({
+      memberId: targetRsvp.memberId,
+      reason: `عدم حضور الاجتماع: ${target.title}`,
+      durationKey: "7_days",
+    });
+    if (created) {
+      warnedUserIds.add(input.userId);
+    }
+  }
+
+  const updatedMeeting: SolarMeeting = {
+    ...target,
+    rsvps,
+    warnedUserIds: Array.from(warnedUserIds),
+    ...(warnedUserIds.size > 0 ? { warnedCount: warnedUserIds.size } : {}),
+  };
+
+  const updated = [...existing];
+  updated[idx] = updatedMeeting;
+  await saveMeetings(updated);
+  return updatedMeeting;
 }
 
 export async function deleteSolarMeeting(id: string): Promise<boolean> {
