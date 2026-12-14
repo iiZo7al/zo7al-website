@@ -146,7 +146,7 @@ export default function SolarWarningsManager({
       return;
     }
     const customDays = diffDaysInclusive(customStartDate, customEndDate);
-    if (kind === "warning" && durationKey === "custom") {
+    if (durationKey === "custom") {
       if (!customStartDate || !customEndDate) {
         setError(w.dateRequiredError);
         return;
@@ -162,23 +162,15 @@ export default function SolarWarningsManager({
       const res = await fetch("/api/admin/solar/warnings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          kind === "strike"
-            ? {
-                kind: "strike",
-                memberId: selectedMemberId,
-                reason: reason.trim(),
-              }
-            : {
-                kind: "warning",
-                memberId: selectedMemberId,
-                reason: reason.trim(),
-                durationKey,
-                ...(durationKey === "custom"
-                  ? { customStartDate, customEndDate }
-                  : {}),
-              },
-        ),
+        body: JSON.stringify({
+          kind,
+          memberId: selectedMemberId,
+          reason: reason.trim(),
+          durationKey,
+          ...(durationKey === "custom"
+            ? { customStartDate, customEndDate }
+            : {}),
+        }),
       });
       if (res.status === 401) {
         onExpired();
@@ -319,7 +311,7 @@ export default function SolarWarningsManager({
           </button>
         </div>
 
-        <div className={`grid gap-4 ${kind === "warning" ? "sm:grid-cols-2" : ""}`}>
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-xs font-semibold text-[var(--text-muted)] mb-1.5">
               {w.selectMemberLabel} <span className="text-red-400">*</span>
@@ -349,7 +341,6 @@ export default function SolarWarningsManager({
             )}
           </div>
 
-          {kind === "warning" && (
           <div>
             <label className="block text-xs font-semibold text-[var(--text-muted)] mb-1.5">
               {w.durationLabel} <span className="text-red-400">*</span>
@@ -422,7 +413,6 @@ export default function SolarWarningsManager({
               );
             })()}
           </div>
-          )}
         </div>
 
         <div>

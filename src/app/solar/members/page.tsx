@@ -214,6 +214,7 @@ export default function SolarMembersPortalPage() {
                 <div className="space-y-3">
                   {effectiveStatus.warningPledges.map((pledge) => {
                     const isSigned = pledge.status === "signed";
+                    const isStrike = pledge.isDirectStrike === true;
                     const expiresFormatted = new Intl.DateTimeFormat(locale, {
                       dateStyle: "medium",
                       timeStyle: "short",
@@ -227,7 +228,11 @@ export default function SolarMembersPortalPage() {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-sm font-bold text-[var(--text)]">
-                            {tx.warningPledgeCardTitle}
+                            {isStrike
+                              ? isAr
+                                ? `تحذير رسمي (${pledge.strikeNumber ?? 1}/2)`
+                                : `Formal Strike (${pledge.strikeNumber ?? 1}/2)`
+                              : tx.warningPledgeCardTitle}
                           </span>
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
@@ -236,8 +241,20 @@ export default function SolarMembersPortalPage() {
                                 : "bg-rose-500/15 text-rose-300 border-rose-500/30"
                             }`}
                           >
-                            {isSigned ? <CheckCircle2 size={13} /> : <Clock size={13} />}
-                            {isSigned ? tx.warningSigned : tx.warningPending}
+                            {isSigned ? (
+                              <CheckCircle2 size={13} />
+                            ) : isStrike ? (
+                              <ShieldAlert size={13} />
+                            ) : (
+                              <Clock size={13} />
+                            )}
+                            {isSigned
+                              ? tx.warningSigned
+                              : isStrike
+                                ? isAr
+                                  ? "تحذير مباشر"
+                                  : "Direct Strike"
+                                : tx.warningPending}
                           </span>
                         </div>
 
@@ -254,7 +271,7 @@ export default function SolarMembersPortalPage() {
                             <span dir="ltr">{expiresFormatted}</span>
                           </span>
 
-                          {!isSigned && (
+                          {!isSigned && !isStrike && (
                             <button
                               type="button"
                               onClick={() => setActivePledge(pledge)}

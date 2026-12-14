@@ -154,6 +154,10 @@ export async function createSolarWarningPledge(input: {
 export async function createSolarDirectStrike(input: {
   memberId: string;
   reason: string;
+  durationKey: SolarWarningDurationKey;
+  customDays?: number;
+  customStartDate?: string;
+  customEndDate?: string;
 }): Promise<SolarWarningPledge | null> {
   const members = await getSolarMembers();
   const member = members.find((m) => m.id === input.memberId);
@@ -161,6 +165,14 @@ export async function createSolarDirectStrike(input: {
 
   const reason = input.reason.trim().slice(0, 1000);
   if (!reason) return null;
+
+  const expiry = computeWarningExpiry(
+    input.durationKey,
+    input.customDays,
+    input.customStartDate,
+    input.customEndDate,
+  );
+  if (!expiry) return null;
 
   const strikeResult = await addSolarMemberStrike(member.id);
   if (!strikeResult) return null;
@@ -174,9 +186,9 @@ export async function createSolarDirectStrike(input: {
     memberName: member.name,
     memberRank: member.rank,
     reason,
-    durationKey: "24_hours",
-    durationLabel: "تحذير مباشر",
-    expiresAt: nowIso,
+    durationKey: input.durationKey,
+    durationLabel: expiry.durationLabel,
+    expiresAt: expiry.expiresAt,
     createdAt: nowIso,
     status: "pending",
     convertedToStrike: true,

@@ -40,7 +40,12 @@ export async function POST(request: Request) {
       customStartDate?: string;
       customEndDate?: string;
     };
-    if (!body || typeof body.memberId !== "string" || typeof body.reason !== "string") {
+    if (
+      !body ||
+      typeof body.memberId !== "string" ||
+      typeof body.reason !== "string" ||
+      typeof body.durationKey !== "string"
+    ) {
       return Response.json({ error: "INVALID" }, { status: 400, headers: privateHeaders });
     }
 
@@ -48,15 +53,17 @@ export async function POST(request: Request) {
       const pledge = await createSolarDirectStrike({
         memberId: body.memberId.trim(),
         reason: body.reason.trim(),
+        durationKey: body.durationKey,
+        customDays: typeof body.customDays === "number" ? body.customDays : undefined,
+        customStartDate:
+          typeof body.customStartDate === "string" ? body.customStartDate.trim() : undefined,
+        customEndDate:
+          typeof body.customEndDate === "string" ? body.customEndDate.trim() : undefined,
       });
       if (!pledge) {
         return Response.json({ error: "INVALID" }, { status: 400, headers: privateHeaders });
       }
       return Response.json({ ok: true, pledge }, { headers: privateHeaders });
-    }
-
-    if (typeof body.durationKey !== "string") {
-      return Response.json({ error: "INVALID" }, { status: 400, headers: privateHeaders });
     }
 
     const pledge = await createSolarWarningPledge({
