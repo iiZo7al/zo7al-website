@@ -1,6 +1,7 @@
 import { hasAdminSession } from "@/lib/server/admin-account";
 import { privateHeaders, readJSON, sameOrigin } from "@/lib/server/site-security";
 import {
+  createSolarDirectStrike,
   createSolarWarningPledge,
   deleteSolarWarningPledge,
   getSolarWarningPledges,
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
   }
   try {
     const body = (await readJSON(request, 16000)) as {
+      kind?: "warning" | "strike";
       memberId?: string;
       reason?: string;
       durationKey?: SolarWarningDurationKey;
@@ -38,12 +40,22 @@ export async function POST(request: Request) {
       customStartDate?: string;
       customEndDate?: string;
     };
-    if (
-      !body ||
-      typeof body.memberId !== "string" ||
-      typeof body.reason !== "string" ||
-      typeof body.durationKey !== "string"
-    ) {
+    if (!body || typeof body.memberId !== "string" || typeof body.reason !== "string") {
+      return Response.json({ error: "INVALID" }, { status: 400, headers: privateHeaders });
+    }
+
+    if (body.kind === "strike") {
+      const pledge = await createSolarDirectStrike({
+        memberId: body.memberId.trim(),
+        reason: body.reason.trim(),
+      });
+      if (!pledge) {
+        return Response.json({ error: "INVALID" }, { status: 400, headers: privateHeaders });
+      }
+      return Response.json({ ok: true, pledge }, { headers: privateHeaders });
+    }
+
+    if (typeof body.durationKey !== "string") {
       return Response.json({ error: "INVALID" }, { status: 400, headers: privateHeaders });
     }
 

@@ -27,6 +27,7 @@ export interface SolarWarningPledge {
   pledgeAgreed?: boolean;
   convertedToStrike?: boolean;
   convertedAt?: string;
+  isDirectStrike?: boolean;
   strikeNumber?: number;
   kickedFromClan?: boolean;
 }
