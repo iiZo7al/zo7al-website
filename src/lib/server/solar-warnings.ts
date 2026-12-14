@@ -46,6 +46,7 @@ function sanitizePledge(raw: unknown): SolarWarningPledge | null {
     ...(typeof r.pledgeAgreed === "boolean" ? { pledgeAgreed: r.pledgeAgreed } : {}),
     ...(r.convertedToStrike === true ? { convertedToStrike: true } : {}),
     ...(typeof r.convertedAt === "string" ? { convertedAt: r.convertedAt } : {}),
+    ...(r.isDirectStrike === true ? { isDirectStrike: true } : {}),
     ...(typeof r.strikeNumber === "number" ? { strikeNumber: r.strikeNumber } : {}),
     ...(r.kickedFromClan === true ? { kickedFromClan: true } : {}),
   };
@@ -144,6 +145,45 @@ export async function createSolarWarningPledge(input: {
     expiresAt: expiry.expiresAt,
     createdAt: new Date().toISOString(),
     status: "pending",
+  };
+
+  await savePledges([pledge, ...existing]);
+  return pledge;
+}
+
+export async function createSolarDirectStrike(input: {
+  memberId: string;
+  reason: string;
+}): Promise<SolarWarningPledge | null> {
+  const members = await getSolarMembers();
+  const member = members.find((m) => m.id === input.memberId);
+  if (!member) return null;
+
+  const reason = input.reason.trim().slice(0, 1000);
+  if (!reason) return null;
+
+  const strikeResult = await addSolarMemberStrike(member.id);
+  if (!strikeResult) return null;
+
+  const nowIso = new Date().toISOString();
+  const existing = await getSolarWarningPledges();
+  const pledge: SolarWarningPledge = {
+    id: `strike_${crypto.randomUUID()}`,
+    memberId: member.id,
+    ...(member.userId ? { memberUserId: member.userId } : {}),
+    memberName: member.name,
+    memberRank: member.rank,
+    reason,
+    durationKey: "24_hours",
+    durationLabel: "تحذير مباشر",
+    expiresAt: nowIso,
+    createdAt: nowIso,
+    status: "pending",
+    convertedToStrike: true,
+    convertedAt: nowIso,
+    isDirectStrike: true,
+    strikeNumber: strikeResult.strikes,
+    kickedFromClan: strikeResult.kicked,
   };
 
   await savePledges([pledge, ...existing]);

@@ -59,6 +59,7 @@ export default function SolarWarningsManager({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [kind, setKind] = useState<"warning" | "strike">("warning");
   const [selectedMemberId, setSelectedMemberId] = useState("");
   const [reason, setReason] = useState("");
   const [durationKey, setDurationKey] = useState<SolarWarningDurationKey>("7_days");
@@ -145,7 +146,7 @@ export default function SolarWarningsManager({
       return;
     }
     const customDays = diffDaysInclusive(customStartDate, customEndDate);
-    if (durationKey === "custom") {
+    if (kind === "warning" && durationKey === "custom") {
       if (!customStartDate || !customEndDate) {
         setError(w.dateRequiredError);
         return;
@@ -161,14 +162,23 @@ export default function SolarWarningsManager({
       const res = await fetch("/api/admin/solar/warnings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          memberId: selectedMemberId,
-          reason: reason.trim(),
-          durationKey,
-          ...(durationKey === "custom"
-            ? { customStartDate, customEndDate }
-            : {}),
-        }),
+        body: JSON.stringify(
+          kind === "strike"
+            ? {
+                kind: "strike",
+                memberId: selectedMemberId,
+                reason: reason.trim(),
+              }
+            : {
+                kind: "warning",
+                memberId: selectedMemberId,
+                reason: reason.trim(),
+                durationKey,
+                ...(durationKey === "custom"
+                  ? { customStartDate, customEndDate }
+                  : {}),
+              },
+        ),
       });
       if (res.status === 401) {
         onExpired();
@@ -181,7 +191,20 @@ export default function SolarWarningsManager({
       }
       setPledges((prev) => [data.pledge, ...prev]);
       setReason("");
-      setMessage(w.sendSuccess);
+      if (kind === "strike") {
+        setMessage(
+          data.pledge.kickedFromClan
+            ? isAr
+              ? "تم إرسال التحذير (2/2) وتم طرد العضو من الكلان تلقائياً."
+              : "Strike sent (2/2) and member was automatically removed from the clan."
+            : isAr
+              ? `تم إرسال التحذير المباشر للعضو (${data.pledge.strikeNumber ?? 1}/2).`
+              : `Direct strike sent to member (${data.pledge.strikeNumber ?? 1}/2).`,
+        );
+        await loadAll();
+      } else {
+        setMessage(w.sendSuccess);
+      }
     } catch {
       setError(w.sendNetworkError);
     } finally {
@@ -254,7 +277,49 @@ export default function SolarWarningsManager({
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => setKind("warning")}
+            className={`rounded-xl border p-3 text-start transition-colors cursor-pointer ${
+              kind === "warning"
+                ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text)]"
+                : "border-[var(--border)] bg-black/20 text-[var(--text-muted)] hover:text-[var(--text)]"
+            }`}
+          >
+            <div className="flex items-center gap-2 text-xs font-bold">
+              <AlertTriangle size={14} className="text-amber-400" />
+              {isAr ? "إنذار (تعهد بتوقيع)" : "Warning (Requires Signature)"}
+            </div>
+            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+              {isAr
+                ? "يصل للعضو ليوقعه خلال المدة المحددة، وإذا لم يوقّع يتحول إلى تحذير."
+                : "Member must sign before expiry or it converts into a strike."}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setKind("strike")}
+            className={`rounded-xl border p-3 text-start transition-colors cursor-pointer ${
+              kind === "strike"
+                ? "border-rose-500 bg-rose-500/15 text-[var(--text)]"
+                : "border-[var(--border)] bg-black/20 text-[var(--text-muted)] hover:text-[var(--text)]"
+            }`}
+          >
+            <div className="flex items-center gap-2 text-xs font-bold">
+              <ShieldAlert size={14} className="text-rose-400" />
+              {isAr ? "تحذير (مباشر)" : "Direct Strike"}
+            </div>
+            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+              {isAr
+                ? "يُحسب كتحذير رسمي فوراً (تحذيرين = طرد من الكلان)."
+                : "Counts immediately as a formal strike (2 strikes = clan removal)."}
+            </p>
+          </button>
+        </div>
+
+        <div className={`grid gap-4 ${kind === "warning" ? "sm:grid-cols-2" : ""}`}>
           <div>
             <label className="block text-xs font-semibold text-[var(--text-muted)] mb-1.5">
               {w.selectMemberLabel} <span className="text-red-400">*</span>
@@ -284,6 +349,7 @@ export default function SolarWarningsManager({
             )}
           </div>
 
+          {kind === "warning" && (
           <div>
             <label className="block text-xs font-semibold text-[var(--text-muted)] mb-1.5">
               {w.durationLabel} <span className="text-red-400">*</span>
@@ -356,6 +422,7 @@ export default function SolarWarningsManager({
               );
             })()}
           </div>
+          )}
         </div>
 
         <div>
@@ -387,7 +454,11 @@ export default function SolarWarningsManager({
             ) : (
               <>
                 <Send size={14} />
-                {w.sendBtn}
+                {kind === "strike"
+                  ? isAr
+                    ? "إرسال تحذير للعضو"
+                    : "Send Direct Strike"
+                  : w.sendBtn}
               </>
             )}
           </button>
@@ -442,9 +513,13 @@ export default function SolarWarningsManager({
                     {isSigned
                       ? w.signedBadge
                       : isConverted
-                        ? isAr
-                          ? `تحوّل إلى تحذير${pledge.strikeNumber ? ` (${pledge.strikeNumber}/2)` : ""}`
-                          : `Converted to Strike${pledge.strikeNumber ? ` (${pledge.strikeNumber}/2)` : ""}`
+                        ? pledge.isDirectStrike
+                          ? isAr
+                            ? `تحذير مباشر${pledge.strikeNumber ? ` (${pledge.strikeNumber}/2)` : ""}`
+                            : `Direct Strike${pledge.strikeNumber ? ` (${pledge.strikeNumber}/2)` : ""}`
+                          : isAr
+                            ? `تحوّل إلى تحذير${pledge.strikeNumber ? ` (${pledge.strikeNumber}/2)` : ""}`
+                            : `Converted to Strike${pledge.strikeNumber ? ` (${pledge.strikeNumber}/2)` : ""}`
                         : w.pendingBadge}
                   </span>
                   {pledge.kickedFromClan && (
