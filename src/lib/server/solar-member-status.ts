@@ -5,6 +5,7 @@ import { getSolarMeetings } from "./solar-meetings";
 import { getSolarTeamClips } from "./solar-clips";
 import { getSolarCreatorRequests } from "./solar-creator-requests";
 import { getSolarSettings } from "./solar-settings";
+import { getSolarTournaments } from "./solar-tournaments";
 import {
   doesRankMatchMeetingAudience,
   isMeetingEnded,
@@ -12,6 +13,11 @@ import {
   type SolarMeeting,
 } from "@/lib/data/solar-meetings";
 import type { SolarTeamClip } from "@/lib/data/solar-clips";
+import {
+  doesRankMatchTournamentGame,
+  isTournamentEnded,
+  type SolarTournament,
+} from "@/lib/data/solar-tournaments";
 import {
   getSolarProductionRole,
   isSolarContentCreator,
@@ -71,6 +77,7 @@ export interface SolarUserStatus {
   warningPledges: SolarWarningPledge[];
   meetings: SolarMemberMeetingItem[];
   clips: SolarMemberClipItem[];
+  tournaments: SolarTournament[];
   creatorRequests: SolarCreatorRequestsState;
 }
 
@@ -79,10 +86,11 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
   // then getSolarWarningPledges so any expired unsigned warnings convert to strikes before reading members.
   const allMeetings = await getSolarMeetings();
   const allPledges = await getSolarWarningPledges();
-  const [db, members, allClips, allCreatorRequests, settings] = await Promise.all([
+  const [db, members, allClips, allTournaments, allCreatorRequests, settings] = await Promise.all([
     siteDatabase(),
     getSolarMembers(),
     getSolarTeamClips(),
+    getSolarTournaments(),
     getSolarCreatorRequests(),
     getSolarSettings(),
   ]);
@@ -233,6 +241,14 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
         })
     : [];
 
+  const tournaments: SolarTournament[] = isMember
+    ? allTournaments.filter(
+        (t) =>
+          !isTournamentEnded(t, now) &&
+          doesRankMatchTournamentGame(memberRank, t.gameId, t.gameLabel),
+      )
+    : [];
+
   const canSend = memberRecord ? isSolarContentCreator(memberRecord.rank) : false;
   const productionRole = memberRecord ? getSolarProductionRole(memberRecord.rank) : null;
   const sentRequests = canSend
@@ -279,6 +295,7 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
     warningPledges,
     meetings,
     clips,
+    tournaments,
     creatorRequests: {
       canSend,
       productionRole,

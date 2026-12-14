@@ -19,7 +19,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!(await hasAdminSession(request, "solar"))) {
+  if (!(await hasAdminSession(request, "solar:settings"))) {
     return Response.json({ error: "UNAUTHORIZED" }, { status: 401, headers: privateHeaders });
   }
   if (!sameOrigin(request)) {

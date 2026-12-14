@@ -19,6 +19,7 @@ import SolarCreatorRequestsPanel from "@/components/solar/SolarCreatorRequestsPa
 import SolarLeaveModal from "@/components/solar/SolarLeaveModal";
 import SolarMemberClips from "@/components/solar/SolarMemberClips";
 import SolarMemberMeetings from "@/components/solar/SolarMemberMeetings";
+import SolarMemberTournaments from "@/components/solar/SolarMemberTournaments";
 import SolarWarningPledgeModal from "@/components/solar/SolarWarningPledgeModal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SOLAR_LEAVE_DURATION_LABELS } from "@/lib/data/solar-leave";
@@ -192,6 +193,12 @@ export default function SolarMembersPortalPage() {
               meetings={effectiveStatus.meetings ?? []}
               locale={locale}
               onAttended={loadStatus}
+            />
+
+            {/* Mandatory Player Tournaments Section */}
+            <SolarMemberTournaments
+              tournaments={effectiveStatus.tournaments ?? []}
+              locale={locale}
             />
 
             {/* Warning Pledges Section */}

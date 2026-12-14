@@ -24,6 +24,7 @@ import {
   Pencil,
   X,
   ShieldAlert,
+  Trophy,
   Video,
   Sparkles,
   Clapperboard,
@@ -36,7 +37,12 @@ import SolarCreatorRequestsManager from "./SolarCreatorRequestsManager";
 import SolarExcelSheet from "./SolarExcelSheet";
 import SolarMeetingsManager from "./SolarMeetingsManager";
 import SolarMembersManager from "./SolarMembersManager";
+import SolarTournamentsManager from "./SolarTournamentsManager";
 import SolarWarningsManager from "./SolarWarningsManager";
+import {
+  hasDashboardPermission,
+  type DashboardPermission,
+} from "@/lib/data/dashboard-permissions";
 import type { DashboardData, Mutate, RequestRow } from "./types";
 import type { SolarAdminSubType, SolarRole } from "@/lib/data/solar";
 import { roleNeedsGame } from "@/lib/data/solar-members";
@@ -122,12 +128,14 @@ export default function SolarManagement({
   data,
   busy,
   mutate,
+  permissions = ["all"],
   onExpired,
   onReload,
 }: {
   data: DashboardData;
   busy: boolean;
   mutate: Mutate;
+  permissions?: DashboardPermission[];
   onExpired: () => void;
   onReload: () => void;
 }) {
@@ -136,7 +144,42 @@ export default function SolarManagement({
   const dir = isAr ? "rtl" : "ltr";
   const m = solarDashboardCopy(locale).management;
 
-  const [activeTab, setActiveTab] = useState<"applicants" | "leaves" | "events" | "members" | "excel" | "warnings" | "meetings" | "clips" | "creatorRequests" | "settings">("applicants");
+  type SolarTabId =
+    | "applicants"
+    | "leaves"
+    | "events"
+    | "members"
+    | "excel"
+    | "warnings"
+    | "meetings"
+    | "clips"
+    | "tournaments"
+    | "creatorRequests"
+    | "settings";
+
+  const TAB_PERMISSION_MAP: Record<SolarTabId, DashboardPermission> = {
+    applicants: "solar:applicants",
+    leaves: "solar:leaves",
+    events: "solar:events",
+    members: "solar:members",
+    excel: "solar:excel",
+    warnings: "solar:warnings",
+    meetings: "solar:meetings",
+    clips: "solar:clips",
+    tournaments: "solar:tournaments",
+    creatorRequests: "solar:creator_requests",
+    settings: "solar:settings",
+  };
+
+  const canTab = (tab: SolarTabId) =>
+    hasDashboardPermission(permissions, TAB_PERMISSION_MAP[tab]);
+
+  const firstAllowedTab =
+    (Object.keys(TAB_PERMISSION_MAP) as SolarTabId[]).find((t) => canTab(t)) ??
+    "applicants";
+
+  const [requestedTab, setActiveTab] = useState<SolarTabId>(firstAllowedTab);
+  const activeTab = canTab(requestedTab) ? requestedTab : firstAllowedTab;
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [roleFilter, setRoleFilter] = useState<string>("");
@@ -517,135 +560,170 @@ export default function SolarManagement({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveTab("applicants")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "applicants"
-                  ? "bg-[var(--accent)] text-[#07080b]"
-                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              <Users size={16} />
-              {m.tabApplications} ({stats.total})
-            </button>
+            {canTab("applicants") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("applicants")}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "applicants"
+                    ? "bg-[var(--accent)] text-[#07080b]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <Users size={16} />
+                {m.tabApplications} ({stats.total})
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("leaves")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "leaves"
-                  ? "bg-[var(--accent)] text-[#07080b]"
-                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              <CalendarClock size={16} />
-              {m.tabLeaves} ({leaveStats.total})
-            </button>
+            {canTab("leaves") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("leaves")}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "leaves"
+                    ? "bg-[var(--accent)] text-[#07080b]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <CalendarClock size={16} />
+                {m.tabLeaves} ({leaveStats.total})
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("events")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "events"
-                  ? "bg-[var(--accent)] text-[#07080b]"
-                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              <FileCheck size={16} />
-              {m.tabEvents} ({eventsStats.total})
-            </button>
+            {canTab("events") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("events")}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "events"
+                    ? "bg-[var(--accent)] text-[#07080b]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <FileCheck size={16} />
+                {m.tabEvents} ({eventsStats.total})
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("members")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "members"
-                  ? "bg-[var(--accent)] text-[#07080b]"
-                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              <Users size={16} />
-              {m.tabMembers}
-            </button>
+            {canTab("members") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("members")}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "members"
+                    ? "bg-[var(--accent)] text-[#07080b]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <Users size={16} />
+                {m.tabMembers}
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("excel")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "excel"
-                  ? "bg-[var(--accent)] text-[#07080b]"
-                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              <FileSpreadsheet size={16} />
-              {m.tabExcel}
-            </button>
+            {canTab("excel") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("excel")}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "excel"
+                    ? "bg-[var(--accent)] text-[#07080b]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <FileSpreadsheet size={16} />
+                {m.tabExcel}
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("warnings")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "warnings"
-                  ? "bg-[var(--accent)] text-[#07080b]"
-                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              <ShieldAlert size={16} />
-              {m.tabWarnings}
-            </button>
+            {canTab("warnings") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("warnings")}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "warnings"
+                    ? "bg-[var(--accent)] text-[#07080b]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <ShieldAlert size={16} />
+                {m.tabWarnings}
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("meetings")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "meetings"
-                  ? "bg-[var(--accent)] text-[#07080b]"
-                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              <Video size={16} />
-              {isAr ? "الاجتماعات" : "Meetings"}
-            </button>
+            {canTab("meetings") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("meetings")}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "meetings"
+                    ? "bg-[var(--accent)] text-[#07080b]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <Video size={16} />
+                {isAr ? "الاجتماعات" : "Meetings"}
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("clips")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "clips"
-                  ? "bg-[var(--accent)] text-[#07080b]"
-                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              <Clapperboard size={16} />
-              {isAr ? "مقاطع الفريق" : "Team Clips"}
-            </button>
+            {canTab("clips") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("clips")}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "clips"
+                    ? "bg-[var(--accent)] text-[#07080b]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <Clapperboard size={16} />
+                {isAr ? "مقاطع الفريق" : "Team Clips"}
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("creatorRequests")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "creatorRequests"
-                  ? "bg-[var(--accent)] text-[#07080b]"
-                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              <Sparkles size={16} />
-              {isAr ? "طلبات صناع المحتوى" : "Creator Requests"}
-            </button>
+            {canTab("tournaments") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("tournaments")}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "tournaments"
+                    ? "bg-[var(--accent)] text-[#07080b]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <Trophy size={16} />
+                {isAr ? "البطولات" : "Tournaments"}
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("settings")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "settings"
-                  ? "bg-[var(--accent)] text-[#07080b]"
-                  : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              <Sliders size={16} />
-              {m.tabSettings}
-            </button>
+            {canTab("creatorRequests") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("creatorRequests")}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "creatorRequests"
+                    ? "bg-[var(--accent)] text-[#07080b]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <Sparkles size={16} />
+                {isAr ? "طلبات صناع المحتوى" : "Creator Requests"}
+              </button>
+            )}
+
+            {canTab("settings") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("settings")}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "settings"
+                    ? "bg-[var(--accent)] text-[#07080b]"
+                    : "border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <Sliders size={16} />
+                {m.tabSettings}
+              </button>
+            )}
 
             <button
               type="button"
@@ -1167,6 +1245,11 @@ export default function SolarManagement({
       {/* Tab: Team Clips ("مقاطع الفريق") */}
       {activeTab === "clips" && (
         <SolarClipsManager onExpired={onExpired} />
+      )}
+
+      {/* Tab: Tournaments ("البطولات") */}
+      {activeTab === "tournaments" && (
+        <SolarTournamentsManager onExpired={onExpired} />
       )}
 
       {/* Tab: Creator Requests ("طلبات صناع المحتوى") */}

@@ -8,6 +8,17 @@ export const DASHBOARD_PERMISSION_KEYS = [
   "modrinth",
   "curseforge",
   "solar",
+  "solar:applicants",
+  "solar:leaves",
+  "solar:events",
+  "solar:members",
+  "solar:excel",
+  "solar:warnings",
+  "solar:meetings",
+  "solar:clips",
+  "solar:tournaments",
+  "solar:creator_requests",
+  "solar:settings",
   "badges",
   "profiles",
   "news",
@@ -46,7 +57,17 @@ export function hasDashboardPermission(
   required: DashboardPermission,
 ): boolean {
   if (!permissions || permissions.length === 0) return false;
-  return permissions.includes("all") || permissions.includes(required);
+  if (permissions.includes("all")) return true;
+  if (required === "solar") {
+    return (
+      permissions.includes("solar") ||
+      permissions.some((p) => p.startsWith("solar:"))
+    );
+  }
+  if (required.startsWith("solar:")) {
+    return permissions.includes("solar") || permissions.includes(required);
+  }
+  return permissions.includes(required);
 }
 
 export const DASHBOARD_PERMISSION_LABELS: Record<
@@ -61,7 +82,18 @@ export const DASHBOARD_PERMISSION_LABELS: Record<
   youtube: { ar: "إدارة YouTube", en: "YouTube" },
   modrinth: { ar: "إدارة Modrinth", en: "Modrinth" },
   curseforge: { ar: "إحصائيات CurseForge", en: "CurseForge" },
-  solar: { ar: "كلان سولار (Solar System)", en: "Solar Clan" },
+  solar: { ar: "كلان سولار (كامل صلاحيات الكلان)", en: "Solar Clan (All Solar Permissions)" },
+  "solar:applicants": { ar: "سولار: التقديمات", en: "Solar: Applications" },
+  "solar:leaves": { ar: "سولار: طلبات الإجازة", en: "Solar: Leave Requests" },
+  "solar:events": { ar: "سولار: تقديمات الفعاليات", en: "Solar: Event Applications" },
+  "solar:members": { ar: "سولار: أعضاء الكلان", en: "Solar: Clan Members" },
+  "solar:excel": { ar: "سولار: جدول الأعضاء", en: "Solar: Members Sheet" },
+  "solar:warnings": { ar: "سولار: الإنذارات والتحذيرات", en: "Solar: Warnings & Strikes" },
+  "solar:meetings": { ar: "سولار: الاجتماعات", en: "Solar: Meetings" },
+  "solar:clips": { ar: "سولار: مقاطع الفريق", en: "Solar: Team Clips" },
+  "solar:tournaments": { ar: "سولار: البطولات", en: "Solar: Tournaments" },
+  "solar:creator_requests": { ar: "سولار: طلبات الصناع", en: "Solar: Creator Requests" },
+  "solar:settings": { ar: "سولار: إعدادات التقديم", en: "Solar: Application Settings" },
   badges: { ar: "البادجات", en: "Badges" },
   profiles: { ar: "البروفايلات والصلاحيات", en: "Profiles & Permissions" },
   news: { ar: "الأخبار", en: "News" },
