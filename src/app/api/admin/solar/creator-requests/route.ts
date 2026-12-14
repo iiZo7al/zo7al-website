@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  if (!(await hasAdminSession(request, "solar"))) {
+  if (!(await hasAdminSession(request, "solar:creator_requests"))) {
     return Response.json({ error: "UNAUTHORIZED" }, { status: 401, headers: privateHeaders });
   }
   try {
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!(await hasAdminSession(request, "solar"))) {
+  if (!(await hasAdminSession(request, "solar:creator_requests"))) {
     return Response.json({ error: "UNAUTHORIZED" }, { status: 401, headers: privateHeaders });
   }
   if (!sameOrigin(request)) {
