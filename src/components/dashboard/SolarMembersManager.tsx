@@ -302,6 +302,11 @@ export default function SolarMembersManager({
                     <span className="rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
                       {translateSolarRank(m.rank, locale)}
                     </span>
+                    {(m.strikes ?? 0) > 0 && (
+                      <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-bold text-rose-300">
+                        {isAr ? `تحذير (${m.strikes}/2)` : `Strike (${m.strikes}/2)`}
+                      </span>
+                    )}
                   </div>
                   <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                     {m.socials.length} {mb.linkedSocialsSuffix}

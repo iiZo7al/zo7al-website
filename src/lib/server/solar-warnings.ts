@@ -1,7 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import { siteDatabase } from "@/lib/server/site-db";
-import { getSolarMembers } from "@/lib/server/solar-members";
+import { addSolarMemberStrike, getSolarMembers } from "@/lib/server/solar-members";
 import {
   computeWarningExpiry,
   type SolarWarningDurationKey,
@@ -44,6 +44,10 @@ function sanitizePledge(raw: unknown): SolarWarningPledge | null {
     ...(typeof r.signerDiscord === "string" ? { signerDiscord: r.signerDiscord } : {}),
     ...(typeof r.signedContractUrl === "string" ? { signedContractUrl: r.signedContractUrl } : {}),
     ...(typeof r.pledgeAgreed === "boolean" ? { pledgeAgreed: r.pledgeAgreed } : {}),
+    ...(r.convertedToStrike === true ? { convertedToStrike: true } : {}),
+    ...(typeof r.convertedAt === "string" ? { convertedAt: r.convertedAt } : {}),
+    ...(typeof r.strikeNumber === "number" ? { strikeNumber: r.strikeNumber } : {}),
+    ...(r.kickedFromClan === true ? { kickedFromClan: true } : {}),
   };
 }
 
@@ -71,17 +75,34 @@ export async function getSolarWarningPledges(): Promise<SolarWarningPledge[]> {
     const now = Date.now();
     const parsed = rawList
       .map(sanitizePledge)
-      .filter((p): p is SolarWarningPledge => p !== null);
-
-    const active = parsed
-      .filter((p) => Date.parse(p.expiresAt) > now)
+      .filter((p): p is SolarWarningPledge => p !== null)
       .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
-    if (active.length !== rawList.length) {
-      await savePledges(active);
+    let changed = false;
+    for (let i = 0; i < parsed.length; i++) {
+      const p = parsed[i];
+      if (Date.parse(p.expiresAt) <= now && p.status === "pending" && !p.convertedToStrike) {
+        const strikeResult = await addSolarMemberStrike(p.memberId);
+        parsed[i] = {
+          ...p,
+          convertedToStrike: true,
+          convertedAt: new Date(now).toISOString(),
+          ...(strikeResult
+            ? {
+                strikeNumber: strikeResult.strikes,
+                kickedFromClan: strikeResult.kicked,
+              }
+            : {}),
+        };
+        changed = true;
+      }
     }
 
-    return active;
+    if (changed) {
+      await savePledges(parsed);
+    }
+
+    return parsed;
   } catch {
     return [];
   }
@@ -152,6 +173,9 @@ export async function signSolarWarningPledge(params: {
   if (idx === -1) return null;
 
   const target = existing[idx];
+  if (Date.parse(target.expiresAt) <= Date.now() || target.convertedToStrike) {
+    return null;
+  }
   const updated: SolarWarningPledge = {
     ...target,
     status: "signed",

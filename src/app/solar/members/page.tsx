@@ -158,6 +158,14 @@ export default function SolarMembersPortalPage() {
                         {isAr ? "عضو مؤقت" : "Temporary Member"}
                       </span>
                     )}
+                    {(effectiveStatus.memberInfo?.strikes ?? 0) > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-300">
+                        <ShieldAlert size={13} />
+                        {isAr
+                          ? `تحذير (${effectiveStatus.memberInfo?.strikes}/2) · تحذيرين برا الكلان`
+                          : `Strike (${effectiveStatus.memberInfo?.strikes}/2) · 2 Strikes = Removal`}
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 text-sm text-[var(--text-muted)]">
                     {effectiveStatus.memberInfo?.rank

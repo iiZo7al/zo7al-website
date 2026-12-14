@@ -88,6 +88,21 @@ export type SolarMeeting = {
   createdAt: string;
 };
 
+export function getMeetingEndTimestamp(meeting: SolarMeeting): number | null {
+  if (meeting.endsAt && Number.isFinite(Date.parse(meeting.endsAt))) {
+    return Date.parse(meeting.endsAt);
+  }
+  if (meeting.scheduledAt && Number.isFinite(Date.parse(meeting.scheduledAt))) {
+    return Date.parse(meeting.scheduledAt) + 60 * 60 * 1000;
+  }
+  return null;
+}
+
+export function isMeetingEnded(meeting: SolarMeeting, now = Date.now()): boolean {
+  const endMs = getMeetingEndTimestamp(meeting);
+  return endMs !== null && now > endMs;
+}
+
 export function getDefaultMeetingDiscordUrl(audience: SolarMeetingAudience): string {
   return (
     SOLAR_MEETING_AUDIENCES.find((a) => a.id === audience)?.discordUrl ??

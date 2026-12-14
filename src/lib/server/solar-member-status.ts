@@ -7,6 +7,7 @@ import { getSolarCreatorRequests } from "./solar-creator-requests";
 import { getSolarSettings } from "./solar-settings";
 import {
   doesRankMatchMeetingAudience,
+  isMeetingEnded,
   type SolarEventRsvp,
   type SolarMeeting,
 } from "@/lib/data/solar-meetings";
@@ -63,6 +64,7 @@ export interface SolarUserStatus {
     name: string;
     rank: string;
     handle?: string;
+    strikes?: number;
   } | null;
   prefill: SolarLeavePrefill | null;
   leaveRequests: SolarLeaveRequestSummary[];
@@ -73,12 +75,13 @@ export interface SolarUserStatus {
 }
 
 export async function getUserSolarStatus(userId: string): Promise<SolarUserStatus> {
-  // Run getSolarMeetings first so any expired meetings trigger auto-warnings before reading pledges
+  // Run getSolarMeetings first so any expired meetings trigger auto-warnings,
+  // then getSolarWarningPledges so any expired unsigned warnings convert to strikes before reading members.
   const allMeetings = await getSolarMeetings();
-  const [db, members, allPledges, allClips, allCreatorRequests, settings] = await Promise.all([
+  const allPledges = await getSolarWarningPledges();
+  const [db, members, allClips, allCreatorRequests, settings] = await Promise.all([
     siteDatabase(),
     getSolarMembers(),
-    getSolarWarningPledges(),
     getSolarTeamClips(),
     getSolarCreatorRequests(),
     getSolarSettings(),
@@ -167,10 +170,12 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
     };
   });
 
+  const now = Date.now();
   const warningPledges = allPledges.filter(
     (p) =>
-      (p.memberUserId && p.memberUserId === userId) ||
-      (memberRecord && p.memberId === memberRecord.id),
+      Date.parse(p.expiresAt) > now &&
+      ((p.memberUserId && p.memberUserId === userId) ||
+        (memberRecord && p.memberId === memberRecord.id)),
   );
 
   const memberRank =
@@ -179,8 +184,10 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
   const customAdminLabels = settings.customAdminSubTypes.map((s) => s.label);
   const meetings: SolarMemberMeetingItem[] = isMember
     ? allMeetings
-        .filter((m) =>
-          doesRankMatchMeetingAudience(memberRank, m.audience, customAdminLabels),
+        .filter(
+          (m) =>
+            !isMeetingEnded(m, now) &&
+            doesRankMatchMeetingAudience(memberRank, m.audience, customAdminLabels),
         )
         .map((m) => {
           const attendedUsers = m.attendedUserIds ?? [];
@@ -264,6 +271,7 @@ export async function getUserSolarStatus(userId: string): Promise<SolarUserStatu
           name: memberRecord.name,
           rank: memberRecord.rank,
           ...(memberRecord.handle ? { handle: memberRecord.handle } : {}),
+          ...(memberRecord.strikes ? { strikes: memberRecord.strikes } : {}),
         }
       : null,
     prefill,

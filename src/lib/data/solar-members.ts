@@ -29,6 +29,7 @@ export type SolarMember = {
   avatar: string;
   bio: string;
   socials: SolarMemberSocial[];
+  strikes?: number;
   order: number;
   updatedAt: string;
 };

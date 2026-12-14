@@ -72,6 +72,10 @@ function sanitizeMember(raw: unknown, fallbackOrder: number): SolarMember | null
     typeof r.order === "number" && Number.isFinite(r.order)
       ? r.order
       : fallbackOrder;
+  const strikes =
+    typeof r.strikes === "number" && Number.isFinite(r.strikes) && r.strikes >= 0
+      ? Math.floor(r.strikes)
+      : 0;
   const updatedAt =
     typeof r.updatedAt === "string" && Number.isFinite(Date.parse(r.updatedAt))
       ? new Date(r.updatedAt).toISOString()
@@ -86,6 +90,7 @@ function sanitizeMember(raw: unknown, fallbackOrder: number): SolarMember | null
     avatar,
     bio,
     socials: normalizeSolarMemberSocials(r.socials),
+    ...(strikes > 0 ? { strikes } : {}),
     order,
     updatedAt,
   };
@@ -182,6 +187,7 @@ export async function upsertSolarMember(input: {
       id: existing ? existing.id : crypto.randomUUID(),
       userId: input.userId ?? existing?.userId,
       handle: input.handle ?? existing?.handle,
+      strikes: existing?.strikes ?? 0,
       order: existing ? existing.order : current.length,
       updatedAt: new Date().toISOString(),
     },
@@ -205,6 +211,55 @@ export async function deleteSolarMember(id: string): Promise<SolarMember[]> {
   const current = await readStoredMembers();
   const next = current.filter((m) => m.id !== id);
   return saveSolarMembers(next);
+}
+
+/**
+ * Adds a formal strike ("تحذير") to a Solar clan member.
+ * If the member reaches 2 strikes, they are automatically removed from the clan.
+ */
+export async function addSolarMemberStrike(
+  memberId: string,
+): Promise<{ strikes: number; kicked: boolean } | null> {
+  const current = await readStoredMembers();
+  const idx = current.findIndex((m) => m.id === memberId);
+  if (idx === -1) return null;
+
+  const target = current[idx];
+  const nextStrikes = (target.strikes ?? 0) + 1;
+  const kicked = nextStrikes >= 2;
+
+  if (kicked) {
+    const next = current.filter((m) => m.id !== memberId);
+    await saveSolarMembers(next);
+    if (target.userId && UUID_RE.test(target.userId)) {
+      try {
+        const db = await siteDatabase();
+        await db.query(
+          `UPDATE site_requests
+           SET status = 'rejected',
+               public_note = $2,
+               updated_at = now()
+           WHERE user_id = $1
+             AND kind = 'application'
+             AND payload->>'platform' = 'solar'
+             AND status IN ('accepted', 'temporary')`,
+          [target.userId, "تم الطرد من الكلان تلقائياً بسبب الوصول إلى تحذيرين (2/2)."],
+        );
+      } catch {
+        // ignore DB application update failure; member is already removed from roster
+      }
+    }
+    return { strikes: nextStrikes, kicked: true };
+  }
+
+  const next = [...current];
+  next[idx] = {
+    ...target,
+    strikes: nextStrikes,
+    updatedAt: new Date().toISOString(),
+  };
+  await saveSolarMembers(next);
+  return { strikes: nextStrikes, kicked: false };
 }
 
 export async function moveSolarMember(
