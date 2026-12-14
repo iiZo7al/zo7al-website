@@ -267,7 +267,13 @@ export default function SolarWarningsManager({
               {members.length === 0 && <option value="">{w.noMembersOption}</option>}
               {members.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.name} — {translateSolarRank(m.rank, locale)} {m.userId ? "" : w.unlinkedSuffix}
+                  {m.name} — {translateSolarRank(m.rank, locale)}{" "}
+                  {(m.strikes ?? 0) > 0
+                    ? isAr
+                      ? `(تحذير ${m.strikes}/2)`
+                      : `(Strike ${m.strikes}/2)`
+                    : ""}{" "}
+                  {m.userId ? "" : w.unlinkedSuffix}
                 </option>
               ))}
             </select>
@@ -388,118 +394,174 @@ export default function SolarWarningsManager({
         </div>
       </form>
 
-      {/* Active / Signed Pledges List */}
-      <section className={`dash-panel rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-4 ${isAr ? "text-right" : "text-left"}`}>
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-bold text-base text-[var(--text)]">
-            {w.activeListTitle} ({pledges.length})
-          </h3>
-        </div>
+      {(() => {
+        const now = Date.now();
+        const activePledges = pledges.filter((p) => Date.parse(p.expiresAt) > now);
+        const endedPledges = pledges.filter((p) => Date.parse(p.expiresAt) <= now);
 
-        {loading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-24 w-full rounded-xl" />
-            <Skeleton className="h-24 w-full rounded-xl" />
-          </div>
-        ) : pledges.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-xs text-[var(--text-muted)]">
-            {w.noActivePledges}
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {pledges.map((pledge) => {
-              const isSigned = pledge.status === "signed";
-              const expiresFormatted = new Intl.DateTimeFormat(locale, {
-                dateStyle: "medium",
-                timeStyle: "short",
-                timeZone: "Asia/Riyadh",
-              }).format(new Date(pledge.expiresAt));
+        const renderPledgeCard = (pledge: SolarWarningPledge, isEnded: boolean) => {
+          const isSigned = pledge.status === "signed";
+          const isConverted = pledge.convertedToStrike === true;
+          const expiresFormatted = new Intl.DateTimeFormat(locale, {
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZone: "Asia/Riyadh",
+          }).format(new Date(pledge.expiresAt));
 
-              return (
-                <article
-                  key={pledge.id}
-                  className="rounded-xl border border-[var(--border)] bg-black/20 p-4 space-y-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h4 className="font-bold text-sm text-[var(--text)]">
-                        {pledge.memberName}
-                      </h4>
-                      <p className="text-[11px] text-[var(--text-muted)]">
-                        {translateSolarRank(pledge.memberRank, locale)}
-                      </p>
-                    </div>
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                        isSigned
-                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
+          return (
+            <article
+              key={pledge.id}
+              className="rounded-xl border border-[var(--border)] bg-black/20 p-4 space-y-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h4 className="font-bold text-sm text-[var(--text)]">
+                    {pledge.memberName}
+                  </h4>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {translateSolarRank(pledge.memberRank, locale)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                      isSigned
+                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
+                        : isConverted
+                          ? "bg-rose-500/15 text-rose-300 border-rose-500/35"
                           : "bg-amber-500/10 text-amber-300 border-amber-500/25"
-                      }`}
-                    >
-                      {isSigned ? <CheckCircle2 size={12} /> : <Clock size={12} />}
-                      {isSigned ? w.signedBadge : w.pendingBadge}
+                    }`}
+                  >
+                    {isSigned ? (
+                      <CheckCircle2 size={12} />
+                    ) : isConverted ? (
+                      <ShieldAlert size={12} />
+                    ) : (
+                      <Clock size={12} />
+                    )}
+                    {isSigned
+                      ? w.signedBadge
+                      : isConverted
+                        ? isAr
+                          ? `تحوّل إلى تحذير${pledge.strikeNumber ? ` (${pledge.strikeNumber}/2)` : ""}`
+                          : `Converted to Strike${pledge.strikeNumber ? ` (${pledge.strikeNumber}/2)` : ""}`
+                        : w.pendingBadge}
+                  </span>
+                  {pledge.kickedFromClan && (
+                    <span className="inline-flex items-center rounded-full border border-red-500/40 bg-red-500/15 px-2.5 py-0.5 text-[11px] font-bold text-red-300">
+                      {isAr ? "برا الكلان (تحذيرين)" : "Removed (2 Strikes)"}
                     </span>
-                  </div>
-
-                  <div className="rounded-lg border border-[var(--border)] bg-black/20 p-2.5 text-xs space-y-1">
-                    <div className="flex items-center gap-1 text-rose-300 font-semibold">
-                      <AlertTriangle size={12} />
-                      <span>{w.reasonPrefix}</span>
-                    </div>
-                    <p className="text-[var(--text)] leading-relaxed whitespace-pre-wrap">
-                      {pledge.reason}
-                    </p>
-                  </div>
-
-                  {isSigned && (
-                    <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2.5 text-[11px] space-y-1 text-[var(--text-muted)]">
-                      <div>
-                        {w.nameLabel} <strong className="text-[var(--text)]">{pledge.signerName}</strong>{" "}
-                        | {w.ageLabel} <strong className="text-[var(--text)]">{pledge.signerAge}</strong>{" "}
-                        | {w.discordLabel}{" "}
-                        <code dir="ltr" className="text-[var(--text)]">
-                          {pledge.signerDiscord}
-                        </code>
-                      </div>
-                      {pledge.signedContractUrl && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onViewContract(
-                              pledge.signedContractUrl!,
-                              pledge.signerName || pledge.memberName,
-                            )
-                          }
-                          className="mt-1 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold bg-[var(--accent)] text-[#07080b] cursor-pointer"
-                        >
-                          <Eye size={13} />
-                          {w.viewSignature}
-                        </button>
-                      )}
-                    </div>
                   )}
+                </div>
+              </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)] text-[11px] text-[var(--text-muted)]">
-                    <span>
-                      {w.durationPrefix} <strong className="text-[var(--text)]">{pledge.durationLabel}</strong> — {w.expiresPrefix}{" "}
-                      <span dir="ltr">{expiresFormatted}</span>
-                    </span>
+              <div className="rounded-lg border border-[var(--border)] bg-black/20 p-2.5 text-xs space-y-1">
+                <div className="flex items-center gap-1 text-rose-300 font-semibold">
+                  <AlertTriangle size={12} />
+                  <span>{w.reasonPrefix}</span>
+                </div>
+                <p className="text-[var(--text)] leading-relaxed whitespace-pre-wrap">
+                  {pledge.reason}
+                </p>
+              </div>
+
+              {isSigned && (
+                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2.5 text-[11px] space-y-1 text-[var(--text-muted)]">
+                  <div>
+                    {w.nameLabel} <strong className="text-[var(--text)]">{pledge.signerName}</strong>{" "}
+                    | {w.ageLabel} <strong className="text-[var(--text)]">{pledge.signerAge}</strong>{" "}
+                    | {w.discordLabel}{" "}
+                    <code dir="ltr" className="text-[var(--text)]">
+                      {pledge.signerDiscord}
+                    </code>
+                  </div>
+                  {pledge.signedContractUrl && (
                     <button
                       type="button"
-                      disabled={deletingId === pledge.id}
-                      onClick={() => void handleDelete(pledge.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-400 hover:bg-rose-500/20 cursor-pointer disabled:opacity-50"
+                      onClick={() =>
+                        onViewContract(
+                          pledge.signedContractUrl!,
+                          pledge.signerName || pledge.memberName,
+                        )
+                      }
+                      className="mt-1 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold bg-[var(--accent)] text-[#07080b] cursor-pointer"
                     >
-                      <Trash2 size={12} />
-                      {w.deleteBtn}
+                      <Eye size={13} />
+                      {w.viewSignature}
                     </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
+                  )}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)] text-[11px] text-[var(--text-muted)]">
+                <span>
+                  {w.durationPrefix} <strong className="text-[var(--text)]">{pledge.durationLabel}</strong> —{" "}
+                  {isEnded ? (isAr ? "انتهى:" : "Ended:") : w.expiresPrefix}{" "}
+                  <span dir="ltr">{expiresFormatted}</span>
+                </span>
+                <button
+                  type="button"
+                  disabled={deletingId === pledge.id}
+                  onClick={() => void handleDelete(pledge.id)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-400 hover:bg-rose-500/20 cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 size={12} />
+                  {w.deleteBtn}
+                </button>
+              </div>
+            </article>
+          );
+        };
+
+        return (
+          <>
+            {/* Active Pledges List */}
+            <section className={`dash-panel rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-4 ${isAr ? "text-right" : "text-left"}`}>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-bold text-base text-[var(--text)]">
+                  {w.activeListTitle} ({activePledges.length})
+                </h3>
+              </div>
+
+              {loading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-24 w-full rounded-xl" />
+                  <Skeleton className="h-24 w-full rounded-xl" />
+                </div>
+              ) : activePledges.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-xs text-[var(--text-muted)]">
+                  {w.noActivePledges}
+                </div>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2">
+                  {activePledges.map((pledge) => renderPledgeCard(pledge, false))}
+                </div>
+              )}
+            </section>
+
+            {/* Ended Pledges List */}
+            <section className={`dash-panel rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-4 ${isAr ? "text-right" : "text-left"}`}>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-bold text-base text-[var(--text)]">
+                  {isAr ? `انتهت (${endedPledges.length})` : `Ended (${endedPledges.length})`}
+                </h3>
+              </div>
+
+              {loading ? (
+                <Skeleton className="h-24 w-full rounded-xl" />
+              ) : endedPledges.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-xs text-[var(--text-muted)]">
+                  {isAr ? "لا توجد إنذارات منتهية بعد." : "No ended warnings yet."}
+                </div>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2">
+                  {endedPledges.map((pledge) => renderPledgeCard(pledge, true))}
+                </div>
+              )}
+            </section>
+          </>
+        );
+      })()}
     </div>
   );
 }

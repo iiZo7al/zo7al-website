@@ -25,6 +25,10 @@ export interface SolarWarningPledge {
   signerDiscord?: string;
   signedContractUrl?: string;
   pledgeAgreed?: boolean;
+  convertedToStrike?: boolean;
+  convertedAt?: string;
+  strikeNumber?: number;
+  kickedFromClan?: boolean;
 }
 
 export const SOLAR_WARNING_DURATIONS: {
