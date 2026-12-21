@@ -21,7 +21,7 @@ import NavigationMenu, { hasSubmenu, type MenuKey } from "./NavigationMenu";
 import "./navigation.css";
 
 const TOP_LINKS = NAV_LINKS.filter(link => link.key !== "modpacks");
-const ICONS = { home: "home", minecraft: "cube", fortnite: "map", solar: "trophy", socials: "share", support: "headset", modpacks: "box" } as const;
+const ICONS = { home: "home", minecraft: "cube", fortnite: "map", solar: "trophy", launcher: "box", socials: "share", support: "headset", modpacks: "box" } as const;
 const FOCUSABLE = 'a[href], button:not([disabled])';
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -154,6 +154,8 @@ export default function Navbar() {
                 <Link href={link.href} aria-current={pathname === link.href ? "page" : undefined} onClick={closeAll} onKeyDown={event => { if (menu) menuKeyDown(event, menu); }} data-cursor="link">
                   {link.key === "solar" ? (
                     <Image src="/assets/site/solar-clan-logo.png" width={16} height={16} alt="" className="inline-block object-contain" />
+                  ) : link.key === "launcher" ? (
+                    <Image src="/assets/site/launcher-nav-icon.png" width={16} height={16} alt="" className="inline-block object-contain" />
                   ) : (
                     <SolidIcon name={ICONS[link.key]} size={14}/>
                   )}<span>{nav(link.key)}</span>
@@ -184,6 +186,8 @@ export default function Navbar() {
                 <Link href={link.href} onClick={closeAll} aria-current={pathname === link.href ? "page" : undefined} data-cursor="link">
                   {link.key === "solar" ? (
                     <Image src="/assets/site/solar-clan-logo.png" width={18} height={18} alt="" className="inline-block object-contain" />
+                  ) : link.key === "launcher" ? (
+                    <Image src="/assets/site/launcher-nav-icon.png" width={18} height={18} alt="" className="inline-block object-contain" />
                   ) : (
                     <SolidIcon name={ICONS[link.key]} size={18}/>
                   )}

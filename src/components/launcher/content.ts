@@ -14,7 +14,7 @@ export const RELEASES_API = "https://api.github.com/repos/iiZo7al/zo7al-launcher
 export const REPO_URL = "https://github.com/iiZo7al/zo7al-launcher";
 export const ASSET_BASE = "/assets/launcher";
 
-export type LauncherLocale = "ar" | "en";
+export type LauncherLocale = "ar" | "en" | "de" | "es" | "fr" | "ja" | "ko" | "pt" | "tr" | "zh";
 
 /** The newest installer, as read from GitHub. */
 export type LatestInstaller = { url: string; version: string };
@@ -57,7 +57,7 @@ export type FeatureIcon =
 
 export type ClientCardKey = "hud" | "replay" | "voice" | "friends" | "world" | "title";
 
-type Copy = {
+export type Copy = {
   meta: { title: string; description: string };
   hero: {
     eyebrow: string;
@@ -329,10 +329,12 @@ const en: Copy = {
   disclaimer: "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
 };
 
-const CONTENT: Record<LauncherLocale, Copy> = { ar, en };
+import { EXTRA_LAUNCHER_CONTENT } from "./content-locales";
+
+const CONTENT: Record<LauncherLocale, Copy> = { ar, en, ...EXTRA_LAUNCHER_CONTENT };
 
 export function toLauncherLocale(locale: string): LauncherLocale {
-  return locale === "ar" ? "ar" : "en";
+  return locale in CONTENT ? (locale as LauncherLocale) : "en";
 }
 
 export function getLauncherContent(locale: string): Copy {
@@ -352,9 +354,19 @@ export const SHOWCASE_IMAGES: Record<ShowcaseKey, string> = {
   settings: "settings.webp",
 };
 
+const EN_HERO_VIDEO = { src: "ad-both-en.mp4", poster: "ad-both-en-poster.webp" };
+
 export const HERO_VIDEO: Record<LauncherLocale, { src: string; poster: string }> = {
   ar: { src: "ad-both-ar.mp4", poster: "ad-both-ar-poster.webp" },
-  en: { src: "ad-both-en.mp4", poster: "ad-both-en-poster.webp" },
+  en: EN_HERO_VIDEO,
+  de: EN_HERO_VIDEO,
+  es: EN_HERO_VIDEO,
+  fr: EN_HERO_VIDEO,
+  ja: EN_HERO_VIDEO,
+  ko: EN_HERO_VIDEO,
+  pt: EN_HERO_VIDEO,
+  tr: EN_HERO_VIDEO,
+  zh: EN_HERO_VIDEO,
 };
 
 export const CLIENT_IMAGES: Record<ClientCardKey, string> = {
