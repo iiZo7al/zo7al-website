@@ -7,7 +7,7 @@ import SolidIcon from "@/components/ui/SolidIcon";
 import { getSyncedSocials, getSyncedGamesSocials } from "@/lib/sync/socials";
 import BrandName from "./BrandName";
 
-const FOOTER_ICONS = { home: "home", minecraft: "cube", modpacks: "box", fortnite: "map", solar: "trophy", socials: "share", support: "headset", store: "shopping-bag" } as const;
+const FOOTER_ICONS = { home: "home", minecraft: "cube", modpacks: "box", fortnite: "map", solar: "trophy", launcher: "box", socials: "share", support: "headset", store: "shopping-bag" } as const;
 
 export default async function Footer() {
   const [t, { items: socials }, { items: gamesSocials }] = await Promise.all([
@@ -67,6 +67,8 @@ export default async function Footer() {
                 >
                   {l.key === "solar" ? (
                     <Image src="/assets/site/solar-clan-logo.png" width={15} height={15} alt="" className="inline-block object-contain shrink-0" />
+                  ) : l.key === "launcher" ? (
+                    <Image src="/assets/site/launcher-nav-icon.png" width={15} height={15} alt="" className="inline-block object-contain shrink-0" />
                   ) : (
                     <SolidIcon name={FOOTER_ICONS[l.key]} size={15} className="shrink-0" />
                   )}
