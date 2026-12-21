@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import {
   Activity,
   ArrowDown,
-  ChevronDown,
   Download,
   House,
   Import,
@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import MagneticButton from "@/components/cursor/MagneticButton";
+import FaqAccordion from "@/components/faq/FaqAccordion";
 import {
   ASSET_BASE,
   CLIENT_IMAGES,
@@ -619,44 +620,28 @@ function Install({ c, version }: { c: ReturnType<typeof getLauncherContent>; ver
 }
 
 function Faq({ c }: { c: ReturnType<typeof getLauncherContent> }) {
-  const [open, setOpen] = useState<number | null>(0);
+  const faqT = useTranslations("faq");
+  const commonT = useTranslations("common");
+  const items = c.faq.items.map((item) => ({
+    q: item.q,
+    a: item.a,
+    category: "general",
+  }));
+
   return (
     <SectionShell id="faq">
-      <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-        <Heading eyebrow={c.faq.eyebrow} title={c.faq.title} />
-        <div className="space-y-3">
-          {c.faq.items.map((item, i) => {
-            const isOpen = open === i;
-            return (
-              <Reveal key={item.q} delay={i * 0.04}>
-                <div className="zl-card overflow-hidden rounded-2xl">
-                  <button
-                    type="button"
-                    data-cursor="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpen(isOpen ? null : i)}
-                    className="flex w-full items-center justify-between gap-4 px-6 py-5 text-start"
-                  >
-                    <span className="text-base font-semibold">{item.q}</span>
-                    <ChevronDown className={`h-5 w-5 shrink-0 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} style={{ color: "var(--accent)" }} aria-hidden="true" />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.35, ease: EASE }}
-                      >
-                        <p className="px-6 pb-6 leading-relaxed text-[var(--text-muted)]">{item.a}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </Reveal>
-            );
-          })}
-        </div>
+      <Heading eyebrow={c.faq.eyebrow} title={c.faq.title} />
+      <div className="mt-14">
+        <FaqAccordion
+          items={items}
+          categories={{ general: c.faq.title }}
+          searchPlaceholder={faqT("searchPlaceholder")}
+          noResults={faqT("noResults")}
+          allLabel={commonT("all")}
+          initiallyOpen={false}
+          initialVisibleCount={4}
+          showMoreLabel={commonT("viewMore")}
+        />
       </div>
     </SectionShell>
   );

@@ -5,6 +5,9 @@ import { useLocale,useTranslations } from "next-intl";
 import DetailsDialog from "@/components/ui/DetailsDialog";
 import SearchIcon from "@/components/ui/SearchIcon";
 import SearchResultIcon from './SearchResultIcon';
+import { getLauncherContent, SHOWCASE_ORDER } from "@/components/launcher/content";
+import { solarCopy } from "@/lib/data/solar-copy";
+import { getSolarFaq } from "@/lib/data/solar-faq";
 type Entry={title:string;href:string;keywords?:string;category?:string};
 const normalize=(s:string)=>s.normalize("NFKD").replace(/[\u0300-\u036f\u064b-\u065f]/g,"").toLocaleLowerCase();
 export function SearchTrigger() {
@@ -31,11 +34,31 @@ export default function CommandSearch() {
     return()=>c.abort();
   },[open,locale]);
   useEffect(()=>{if(open)document.getElementById(`search-result-${active}`)?.scrollIntoView({block:"nearest"});},[open,active]);
+  const lc = getLauncherContent(locale);
+  const sc = solarCopy(locale);
+  const solarFaq = getSolarFaq(locale);
   const entries:Entry[]=[
-    ...(["home","minecraft","modpacks","fortnite","socials","support","store"] as const).map(key=>({title:nav(key),href:key==="home"?"/":"/"+key,keywords:key})),
+    ...(["home","solar","launcher","minecraft","modpacks","fortnite","socials","support","store"] as const).map(key=>({title:nav(key),href:key==="home"?"/":"/"+key,keywords:key})),
     ...([{key:"news",href:"/#news"},{key:"events",href:"/minecraft#events"},{key:"player",href:"/account?tab=player"},{key:"activity",href:"/requests?tab=orders"},{key:"applications",href:"/requests?tab=applications"}]).map(({key,href})=>({title:t(key),href,keywords:key})),
     {title:"Space Run",href:"/game",keywords:"game rocket"},
     {title:t("commonErrorsTitle"),href:"/support?tab=errors#common-errors",keywords:"errors حلول مشاكل"},
+    // Zo7al Launcher & Zo7al Client
+    {title:"Zo7al Launcher",href:"/launcher",keywords:`launcher minecraft java zo7al ${lc.hero.tagline} ${lc.meta.description} ${lc.highlights.join(" ")}`,category:nav("launcher")},
+    {title:"Zo7al Client",href:"/launcher#client",keywords:`client mods zo7al ${lc.client.title} ${lc.client.text} ${lc.client.categories.join(" ")}`,category:"Zo7al Client"},
+    {title:lc.features.title,href:"/launcher#features",keywords:`${lc.features.eyebrow} ${lc.features.text}`,category:"Zo7al Launcher"},
+    ...lc.features.items.map(item=>({title:item.title,href:"/launcher#features",keywords:`launcher ${item.text}`,category:"Zo7al Launcher"})),
+    {title:lc.showcase.title,href:"/launcher#tour",keywords:`tour screenshots ${lc.showcase.text}`,category:"Zo7al Launcher"},
+    ...SHOWCASE_ORDER.map(key=>({title:lc.showcase.tabs[key].label+" — "+lc.showcase.tabs[key].title,href:"/launcher#tour",keywords:`launcher ${lc.showcase.tabs[key].text}`,category:"Zo7al Launcher"})),
+    ...(Object.values(lc.client.cards)).map(card=>({title:card.title,href:"/launcher#client",keywords:`zo7al client ${card.text}`,category:"Zo7al Client"})),
+    {title:lc.handoff.title,href:"/launcher#handoff",keywords:`launcher client ${lc.handoff.text} ${lc.handoff.points.join(" ")}`,category:"Zo7al Launcher"},
+    {title:lc.install.title,href:"/launcher#install",keywords:`download install windows java ${lc.install.steps.map(s=>s.title+" "+s.text).join(" ")}`,category:"Zo7al Launcher"},
+    ...lc.faq.items.map(item=>({title:item.q,href:"/launcher#faq",keywords:`launcher ${item.a}`,category:lc.faq.title})),
+    // Solar Clan (all public sections)
+    {title:sc.heroTitle,href:"/solar",keywords:`solar clan ${sc.heroEyebrow} ${sc.heroText}`,category:"Solar"},
+    {title:sc.divisionsTitle,href:"/solar#divisions",keywords:`solar ${sc.divisionsEyebrow}`,category:"Solar"},
+    {title:sc.sponsorTitle,href:"/solar#sponsor",keywords:`solar ${sc.sponsorName}`,category:"Solar"},
+    {title:sc.mapTitle,href:"/solar#clan-map",keywords:`solar ${sc.mapBtn}`,category:"Solar"},
+    ...solarFaq.items.map(item=>({title:item.q,href:"/solar#faq",keywords:`solar ${item.a}`,category:solarFaq.title})),
     ...(faq.raw("items") as {q:string;a:string}[]).map(item=>({title:item.q,href:"/support?tab=faq#faq",keywords:item.a,category:faq("title")})),
     ...remote.filter(item=>!item.href.startsWith("/dashboard")&&!item.href.startsWith("/admin"))
   ];
