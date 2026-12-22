@@ -130,7 +130,7 @@ export default function AccountProvider({children}:{children:ReactNode}) {
     try {const response=await fetch('/api/account',{cache:'no-store'});const data=await response.json();if(!response.ok){if(generation===sequence.current)setState(s=>({...s,account:null,ready:true,error:true,errorCode:data.error??'UNAVAILABLE'}));return;}if(generation===sequence.current)setState({...data,ready:true,error:false,errorCode:undefined});}
     catch {if(generation===sequence.current)setState(s=>({...s,ready:true,error:true}));}
   },[]);
-  useEffect(()=>{const initial=setTimeout(()=>void refresh(),0);const timer=setInterval(()=>{if(document.visibilityState==='visible')void refresh();},300000);window.addEventListener('focus',refresh);return()=>{clearTimeout(initial);clearInterval(timer);window.removeEventListener('focus',refresh);};},[refresh]);
+  useEffect(()=>{const initial=setTimeout(()=>void refresh(),0);const timer=setInterval(()=>{if(document.visibilityState==='visible')void refresh();},1800000);window.addEventListener('focus',refresh);return()=>{clearTimeout(initial);clearInterval(timer);window.removeEventListener('focus',refresh);};},[refresh]);
   const needsUsername = state.ready && !!state.account && !state.account.username && !state.mfaRequired;
   return (
     <Context.Provider value={{...state,refresh}}>

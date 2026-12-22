@@ -63,7 +63,7 @@ export default function NotificationBell() {
     });
   }, [cachePending]);
   const load = useCallback(async (force = false) => {
-    if (!initialized.current || inflight.current || !force && Date.now() - lastLoad.current < 60000) return;
+    if (!initialized.current || inflight.current || !force && Date.now() - lastLoad.current < 300000) return;
     if (pending.current) save();
     const controller = new AbortController(); inflight.current = controller; setBusy(true);
     let receipts: ReturnType<typeof parseReceipts> = [];
@@ -126,9 +126,10 @@ export default function NotificationBell() {
     queueMicrotask(() => void start());
     const storage = (event: StorageEvent) => { if (initialized.current && [preferencesKey, seenKey].includes(event.key ?? "")) cache(cachedState()); };
     const receiptsChanged = () => { void load(true); };
-    window.addEventListener("storage", storage); window.addEventListener("zo7al-receipts", receiptsChanged);
-    const interval = setInterval(() => { void load(); }, 60000);
-    return () => { mounted.current = false; initialized.current = false; controller.abort(); clearInterval(interval); inflight.current?.abort(); inflight.current = null; window.removeEventListener("storage", storage); window.removeEventListener("zo7al-receipts", receiptsChanged); };
+    const visibilityChanged = () => { if (document.visibilityState === "visible") void load(); };
+    window.addEventListener("storage", storage); window.addEventListener("zo7al-receipts", receiptsChanged); document.addEventListener("visibilitychange", visibilityChanged);
+    const interval = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 3600000);
+    return () => { mounted.current = false; initialized.current = false; controller.abort(); clearInterval(interval); inflight.current?.abort(); inflight.current = null; window.removeEventListener("storage", storage); window.removeEventListener("zo7al-receipts", receiptsChanged); document.removeEventListener("visibilitychange", visibilityChanged); };
   }, [cache, load, save]);
 
   const visible = items.filter(item => settings.preferences[item.kind]), unread = visible.filter(item => !settings.seen.includes(item.id));
