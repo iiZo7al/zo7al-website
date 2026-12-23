@@ -59,7 +59,7 @@ export default function NavigationMenu({
     <div id={id} className={`navigation-menu navigation-menu-${menu}${compact ? " navigation-menu-compact" : ""}`} aria-labelledby={`${id}-title`}>
       {!compact && <aside className="navigation-menu-intro">
         <span className="navigation-menu-symbol" aria-hidden="true">
-          {menu === "minecraft" ? <Image src="/assets/site/server-logo.png" width={72} height={72} alt=""/> : menu === "solar" ? <Image src="/assets/site/solar-clan-logo.png" width={72} height={72} alt="" className="rounded-xl"/> : menu === "launcher" ? <Image src="/assets/site/launcher-nav-icon.png" width={54} height={54} alt="" className="object-contain"/> : <SolidIcon name={MENU_ICONS[menu]} size={32}/>}
+          {menu === "minecraft" ? <Image src="/assets/site/server-logo.png" width={72} height={72} alt=""/> : menu === "solar" ? <Image src="/assets/site/solar-clan-logo.png" width={72} height={72} alt="" className="rounded-xl"/> : menu === "launcher" ? <Image src="/assets/site/launcher-app-icon.png" width={54} height={54} alt="" className="object-contain"/> : <SolidIcon name={MENU_ICONS[menu]} size={32}/>}
         </span>
         <p className="text-label">{menu === "solar" ? sc.heroEyebrow : menu === "launcher" ? lc.hero.eyebrow : "ZO7AL PROJECTS"}</p>
         <h2 id={`${id}-title`}>{menu === "launcher" ? "Zo7al Launcher" : nav(menu)}</h2>
@@ -77,7 +77,7 @@ export default function NavigationMenu({
           </a>
         </li>) : links.map(item => <li key={item.href}>
           <Link href={item.href} target={item.external?'_blank':undefined} rel={item.external?'noopener noreferrer':undefined} onClick={onNavigate} aria-current={pathname === item.href ? "page" : undefined} className="navigation-menu-link" data-cursor="link">
-            <span className="navigation-link-icon">{item.icon === "launcher-icon" ? <Image src="/assets/site/zo7al-client-icon.jpg" width={44} height={44} alt="" className="navigation-link-icon-img navigation-link-icon-img-cover"/> : item.icon === "client-icon" ? <Image src="/assets/site/launcher-nav-icon.png" width={44} height={44} alt="" className="navigation-link-icon-img navigation-link-icon-img-padded"/> : item.icon === "store" ? <CommerceIcon name="shopping-bag" size={23}/> : item.icon === "users" ? <Users size={22} aria-hidden="true"/> : item.icon === "award" ? <Award size={22} aria-hidden="true"/> : item.icon ? <SolidIcon name={item.icon} size={23}/> : <History size={23} aria-hidden="true"/>}</span>
+            <span className="navigation-link-icon">{item.icon === "launcher-icon" ? <Image src="/assets/site/launcher-app-icon.png" width={44} height={44} alt="" className="navigation-link-icon-img navigation-link-icon-img-cover"/> : item.icon === "client-icon" ? <Image src="/assets/site/launcher-nav-icon.png" width={44} height={44} alt="" className="navigation-link-icon-img navigation-link-icon-img-padded"/> : item.icon === "store" ? <CommerceIcon name="shopping-bag" size={23}/> : item.icon === "users" ? <Users size={22} aria-hidden="true"/> : item.icon === "award" ? <Award size={22} aria-hidden="true"/> : item.icon ? <SolidIcon name={item.icon} size={23}/> : <History size={23} aria-hidden="true"/>}</span>
             <span className="navigation-link-copy"><span className="navigation-link-title">{item.label}</span><span className="navigation-link-description">{item.description}</span></span>
             <ArrowUpRight size={17} className="navigation-link-arrow" aria-hidden="true"/>
           </Link>

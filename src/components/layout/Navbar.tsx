@@ -155,7 +155,7 @@ export default function Navbar() {
                   {link.key === "solar" ? (
                     <Image src="/assets/site/solar-clan-logo.png" width={16} height={16} alt="" className="inline-block object-contain" />
                   ) : link.key === "launcher" ? (
-                    <Image src="/assets/site/launcher-nav-icon.png" width={16} height={16} alt="" className="inline-block object-contain" />
+                    <Image src="/assets/site/launcher-app-icon.png" width={16} height={16} alt="" className="inline-block object-contain" />
                   ) : (
                     <SolidIcon name={ICONS[link.key]} size={14}/>
                   )}<span>{nav(link.key)}</span>
@@ -187,7 +187,7 @@ export default function Navbar() {
                   {link.key === "solar" ? (
                     <Image src="/assets/site/solar-clan-logo.png" width={18} height={18} alt="" className="inline-block object-contain" />
                   ) : link.key === "launcher" ? (
-                    <Image src="/assets/site/launcher-nav-icon.png" width={18} height={18} alt="" className="inline-block object-contain" />
+                    <Image src="/assets/site/launcher-app-icon.png" width={18} height={18} alt="" className="inline-block object-contain" />
                   ) : (
                     <SolidIcon name={ICONS[link.key]} size={18}/>
                   )}
