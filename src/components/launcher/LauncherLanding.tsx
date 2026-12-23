@@ -7,11 +7,17 @@ import { useTranslations } from "next-intl";
 import {
   Activity,
   ArrowDown,
+  Blocks,
+  Boxes,
+  Cog,
   Download,
   House,
   Import,
   Languages,
+  MessageCircle,
   Package,
+  Palette,
+  Puzzle,
   Shirt,
   Users,
   Volume2,
@@ -36,6 +42,7 @@ import {
   type LauncherLocale,
   type ShowcaseKey,
 } from "./content";
+import { WHATS_NEW_VERSION, type WhatsNewIcon } from "./whats-new";
 import "./launcher.css";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -50,6 +57,15 @@ const FEATURE_ICONS: Record<FeatureIcon, typeof Zap> = {
   shirt: Shirt,
   users: Users,
   activity: Activity,
+};
+
+const WHATS_NEW_ICONS: Record<WhatsNewIcon, typeof Zap> = {
+  addons: Puzzle,
+  rust: Cog,
+  modpacks: Boxes,
+  import: Import,
+  discord: MessageCircle,
+  look: Palette,
 };
 
 const CLIENT_ORDER: ClientCardKey[] = ["hud", "replay", "voice", "friends", "world", "title"];
@@ -247,6 +263,19 @@ function Hero({ c, locale, version }: { c: ReturnType<typeof getLauncherContent>
             </span>
           </motion.div>
 
+          <motion.a
+            href="#new"
+            data-cursor="button"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.04, ease: EASE }}
+            className="zl-chip mt-6 inline-flex items-center gap-2.5 rounded-full py-1.5 pe-4 ps-1.5 text-sm font-semibold"
+          >
+            <span className="zl-new-tag rounded-full px-2.5 py-1 text-xs font-bold" dir="ltr">{WHATS_NEW_VERSION}</span>
+            {c.whatsNew.pill}
+            <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </motion.a>
+
           <motion.h1
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -322,6 +351,54 @@ function Hero({ c, locale, version }: { c: ReturnType<typeof getLauncherContent>
       </div>
 
     </section>
+  );
+}
+
+/** What the current release added, led by Bedrock support. */
+function WhatsNewSection({ c }: { c: ReturnType<typeof getLauncherContent> }) {
+  const n = c.whatsNew;
+  return (
+    <SectionShell id="new">
+      <Heading eyebrow={n.eyebrow} title={n.title} text={n.text} />
+      <Reveal className="mt-14">
+        <article className="zl-card zl-card-accent rounded-3xl p-6 sm:p-10">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr]">
+            <div>
+              <span className="zl-icon-badge inline-flex h-14 w-14 items-center justify-center rounded-2xl">
+                <Blocks className="h-7 w-7" aria-hidden="true" />
+              </span>
+              <h3 className="mt-6 text-2xl font-semibold sm:text-3xl">{n.bedrock.title}</h3>
+              <p className="mt-4 text-lg leading-relaxed text-[var(--text-muted)]">{n.bedrock.text}</p>
+            </div>
+            <dl className="grid content-center gap-x-8 gap-y-6 sm:grid-cols-2">
+              {n.bedrock.groups.map((g) => (
+                <div key={g.title} className="border-t pt-4" style={{ borderColor: "var(--border-strong)" }}>
+                  <dt className="font-semibold">{g.title}</dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">{g.text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </article>
+      </Reveal>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {n.cards.map((card, i) => {
+          const Icon = WHATS_NEW_ICONS[card.icon];
+          return (
+            <Reveal key={card.icon} delay={(i % 3) * 0.06}>
+              <article className="zl-card card-glow h-full rounded-3xl p-6">
+                <span className="zl-icon-badge inline-flex h-11 w-11 items-center justify-center rounded-2xl">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 text-lg font-semibold">{card.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{card.text}</p>
+              </article>
+            </Reveal>
+          );
+        })}
+      </div>
+      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-[var(--text-muted)]">{n.note}</p>
+    </SectionShell>
   );
 }
 
@@ -683,7 +760,7 @@ export default function LauncherLanding({
   installer = null,
 }: {
   locale: LauncherLocale;
-  /** Newest installer from GitHub, looked up on the server. Null uses the built-in 0.6.2 link. */
+  /** Newest installer from GitHub, looked up on the server. Null uses the built-in link. */
   installer?: LatestInstaller | null;
 }) {
   const c = getLauncherContent(locale);
@@ -693,6 +770,7 @@ export default function LauncherLanding({
     <InstallerContext.Provider value={current}>
     <main data-accent="minecraft" className="zl-page">
       <Hero c={c} locale={locale} version={version} />
+      <WhatsNewSection c={c} />
       <Features c={c} />
       <Showcase c={c} />
       <Client c={c} />

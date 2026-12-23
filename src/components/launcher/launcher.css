@@ -73,6 +73,11 @@
   backdrop-filter: blur(8px);
 }
 
+.zl-new-tag {
+  color: #07080b;
+  background: var(--zl-orange);
+}
+
 .zl-icon-badge {
   color: var(--zl-orange);
   background: rgba(255, 122, 0, 0.12);

@@ -6,13 +6,13 @@ const de: Copy = {
   meta: {
     title: "Zo7al Launcher",
     description:
-      "Ein Minecraft: Java Edition Launcher mit vollständiger arabischer Oberfläche, Ein-Klick-Installation für Fabric, Quilt, Forge und NeoForge, Modrinth & CurseForge Mods und integriertem Zo7al Client.",
+      "Ein Minecraft-Launcher für Java und Bedrock mit vollständiger arabischer Oberfläche, Ein-Klick-Installation für Fabric, Quilt, Forge und NeoForge, Modrinth & CurseForge Mods und integriertem Zo7al Client.",
   },
   hero: {
-    eyebrow: "Minecraft Java Launcher",
+    eyebrow: "Minecraft-Launcher für Java & Bedrock",
     title: "Zo7al Launcher",
     tagline: "Der Minecraft-Launcher für arabische Spieler",
-    text: "Vollständige RTL-Oberfläche auf Arabisch und Englisch. Loader und Java mit einem Klick, Mods und Modpacks mit vollständigen Seiten und Zo7al Client sofort spielbereit.",
+    text: "Java und Bedrock in einem Launcher. Vollständige RTL-Oberfläche auf Arabisch und Englisch. Loader und Java mit einem Klick, Mods und Modpacks mit vollständigen Seiten und Zo7al Client sofort spielbereit.",
     download: "Launcher herunterladen",
     tour: "Tour ansehen",
     version: "Version",
@@ -22,7 +22,7 @@ const de: Copy = {
     soundOn: "Ton einschalten",
     soundOff: "Stummschalten",
   },
-  highlights: ["Vollständige arabische UI", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Java automatisch installiert", "80+ Mods in Zo7al Client"],
+  highlights: ["Vollständige arabische UI", "Java & Bedrock", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Java automatisch installiert", "80+ Mods in Zo7al Client"],
   features: {
     eyebrow: "Funktionen",
     title: "Ganz Minecraft an einem Ort",
@@ -88,7 +88,7 @@ const de: Copy = {
     reqTitle: "Voraussetzungen",
     reqs: [
       { label: "System", value: "Windows 10 oder neuer" },
-      { label: "Spiel", value: "Minecraft: Java Edition" },
+      { label: "Spiel", value: "Minecraft Java oder Bedrock" },
       { label: "Java", value: "Automatisch installiert" },
     ],
     latestLabel: "Neueste Version",
@@ -118,13 +118,13 @@ const es: Copy = {
   meta: {
     title: "Zo7al Launcher",
     description:
-      "Un launcher de Minecraft: Java Edition con interfaz árabe completa, instalación en un clic para Fabric, Quilt, Forge y NeoForge, mods de Modrinth y CurseForge, y Zo7al Client integrado.",
+      "Un launcher de Minecraft Java y Bedrock con interfaz árabe completa, instalación en un clic para Fabric, Quilt, Forge y NeoForge, mods de Modrinth y CurseForge, y Zo7al Client integrado.",
   },
   hero: {
-    eyebrow: "Launcher de Minecraft Java",
+    eyebrow: "Launcher de Minecraft Java y Bedrock",
     title: "Zo7al Launcher",
     tagline: "El launcher de Minecraft creado para jugadores árabes",
-    text: "Interfaz completa en árabe (RTL) y también en inglés. Loaders y Java en un clic, mods y modpacks con sus páginas completas y Zo7al Client listo en el juego.",
+    text: "Java y Bedrock en un solo launcher. Interfaz completa en árabe (RTL) y también en inglés. Loaders y Java en un clic, mods y modpacks con sus páginas completas y Zo7al Client listo en el juego.",
     download: "Descargar el launcher",
     tour: "Ver recorrido",
     version: "Versión",
@@ -134,7 +134,7 @@ const es: Copy = {
     soundOn: "Activar sonido",
     soundOff: "Silenciar",
   },
-  highlights: ["Interfaz árabe completa", "Fabric · Quilt · Forge · NeoForge", "Modrinth y CurseForge", "Java instalado automáticamente", "80+ mods en Zo7al Client"],
+  highlights: ["Interfaz árabe completa", "Java & Bedrock", "Fabric · Quilt · Forge · NeoForge", "Modrinth y CurseForge", "Java instalado automáticamente", "80+ mods en Zo7al Client"],
   features: {
     eyebrow: "Funciones",
     title: "Todo Minecraft en un solo lugar",
@@ -200,7 +200,7 @@ const es: Copy = {
     reqTitle: "Requisitos",
     reqs: [
       { label: "Sistema", value: "Windows 10 o superior" },
-      { label: "Juego", value: "Minecraft: Java Edition" },
+      { label: "Juego", value: "Minecraft Java o Bedrock" },
       { label: "Java", value: "Se instala solo" },
     ],
     latestLabel: "Última versión",
@@ -230,13 +230,13 @@ const fr: Copy = {
   meta: {
     title: "Zo7al Launcher",
     description:
-      "Un launcher Minecraft: Java Edition avec interface arabe complète, installation en un clic pour Fabric, Quilt, Forge et NeoForge, mods Modrinth et CurseForge, et Zo7al Client intégré.",
+      "Un launcher Minecraft Java et Bedrock avec interface arabe complète, installation en un clic pour Fabric, Quilt, Forge et NeoForge, mods Modrinth et CurseForge, et Zo7al Client intégré.",
   },
   hero: {
-    eyebrow: "Launcher Minecraft Java",
+    eyebrow: "Launcher Minecraft Java et Bedrock",
     title: "Zo7al Launcher",
     tagline: "Le launcher Minecraft pensé pour les joueurs arabes",
-    text: "Interface complète en arabe (RTL) et en anglais. Loaders et Java en un clic, mods et modpacks avec pages complètes, et Zo7al Client prêt en jeu.",
+    text: "Java et Bedrock dans un seul launcher. Interface complète en arabe (RTL) et en anglais. Loaders et Java en un clic, mods et modpacks avec pages complètes, et Zo7al Client prêt en jeu.",
     download: "Télécharger le launcher",
     tour: "Faire la visite",
     version: "Version",
@@ -246,7 +246,7 @@ const fr: Copy = {
     soundOn: "Activer le son",
     soundOff: "Couper le son",
   },
-  highlights: ["Interface arabe complète", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Java installé automatiquement", "80+ mods dans Zo7al Client"],
+  highlights: ["Interface arabe complète", "Java & Bedrock", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Java installé automatiquement", "80+ mods dans Zo7al Client"],
   features: {
     eyebrow: "Fonctionnalités",
     title: "Tout Minecraft au même endroit",
@@ -312,7 +312,7 @@ const fr: Copy = {
     reqTitle: "Configuration",
     reqs: [
       { label: "Système", value: "Windows 10 ou plus récent" },
-      { label: "Jeu", value: "Minecraft: Java Edition" },
+      { label: "Jeu", value: "Minecraft Java ou Bedrock" },
       { label: "Java", value: "Installé automatiquement" },
     ],
     latestLabel: "Dernière version",
@@ -342,13 +342,13 @@ const pt: Copy = {
   meta: {
     title: "Zo7al Launcher",
     description:
-      "Um launcher de Minecraft: Java Edition com interface árabe completa, instalação em um clique para Fabric, Quilt, Forge e NeoForge, mods do Modrinth e CurseForge e Zo7al Client integrado.",
+      "Um launcher de Minecraft Java e Bedrock com interface árabe completa, instalação em um clique para Fabric, Quilt, Forge e NeoForge, mods do Modrinth e CurseForge e Zo7al Client integrado.",
   },
   hero: {
-    eyebrow: "Launcher de Minecraft Java",
+    eyebrow: "Launcher de Minecraft Java e Bedrock",
     title: "Zo7al Launcher",
     tagline: "O launcher de Minecraft feito para jogadores árabes",
-    text: "Interface árabe completa (RTL) e também em inglês. Loaders e Java em um clique, mods e modpacks completos e Zo7al Client pronto no jogo.",
+    text: "Java e Bedrock em um só launcher. Interface árabe completa (RTL) e também em inglês. Loaders e Java em um clique, mods e modpacks completos e Zo7al Client pronto no jogo.",
     download: "Baixar o launcher",
     tour: "Fazer tour",
     version: "Versão",
@@ -358,7 +358,7 @@ const pt: Copy = {
     soundOn: "Ativar som",
     soundOff: "Silenciar",
   },
-  highlights: ["Interface árabe completa", "Fabric · Quilt · Forge · NeoForge", "Modrinth e CurseForge", "Java instalado automaticamente", "80+ mods no Zo7al Client"],
+  highlights: ["Interface árabe completa", "Java & Bedrock", "Fabric · Quilt · Forge · NeoForge", "Modrinth e CurseForge", "Java instalado automaticamente", "80+ mods no Zo7al Client"],
   features: {
     eyebrow: "Recursos",
     title: "Todo o Minecraft em um só lugar",
@@ -424,7 +424,7 @@ const pt: Copy = {
     reqTitle: "Requisitos",
     reqs: [
       { label: "Sistema", value: "Windows 10 ou superior" },
-      { label: "Jogo", value: "Minecraft: Java Edition" },
+      { label: "Jogo", value: "Minecraft Java ou Bedrock" },
       { label: "Java", value: "Instalado automaticamente" },
     ],
     latestLabel: "Última versão",
@@ -454,13 +454,13 @@ const tr: Copy = {
   meta: {
     title: "Zo7al Launcher",
     description:
-      "Tam Arapça arayüz, tek tıkla Fabric, Quilt, Forge ve NeoForge kurulumu, Modrinth ve CurseForge modları ve dahili Zo7al Client ile Minecraft: Java Edition başlatıcısı.",
+      "Tam Arapça arayüz, tek tıkla Fabric, Quilt, Forge ve NeoForge kurulumu, Modrinth ve CurseForge modları ve dahili Zo7al Client ile Minecraft Java ve Bedrock başlatıcısı.",
   },
   hero: {
-    eyebrow: "Minecraft Java Başlatıcısı",
+    eyebrow: "Minecraft Java ve Bedrock Başlatıcısı",
     title: "Zo7al Launcher",
     tagline: "Arap oyuncular için tasarlanan Minecraft başlatıcısı",
-    text: "Tam sağdan sola Arapça ve İngilizce arayüz. Tek tıkla yükleyici ve Java, tam mod/paket sayfaları ve oyuna hazır Zo7al Client.",
+    text: "Java ve Bedrock tek launcher'da. Tam sağdan sola Arapça ve İngilizce arayüz. Tek tıkla yükleyici ve Java, tam mod/paket sayfaları ve oyuna hazır Zo7al Client.",
     download: "Launcher'ı indir",
     tour: "Tura çık",
     version: "Sürüm",
@@ -470,7 +470,7 @@ const tr: Copy = {
     soundOn: "Sesi aç",
     soundOff: "Sesi kapat",
   },
-  highlights: ["Tam Arapça arayüz", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Otomatik Java kurulumu", "Zo7al Client'ta 80+ mod"],
+  highlights: ["Tam Arapça arayüz", "Java & Bedrock", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Otomatik Java kurulumu", "Zo7al Client'ta 80+ mod"],
   features: {
     eyebrow: "Özellikler",
     title: "Tüm Minecraft tek yerde",
@@ -536,7 +536,7 @@ const tr: Copy = {
     reqTitle: "Gereksinimler",
     reqs: [
       { label: "Sistem", value: "Windows 10 veya üzeri" },
-      { label: "Oyun", value: "Minecraft: Java Edition" },
+      { label: "Oyun", value: "Minecraft Java veya Bedrock" },
       { label: "Java", value: "Otomatik kurulur" },
     ],
     latestLabel: "Son sürüm",
@@ -566,13 +566,13 @@ const ja: Copy = {
   meta: {
     title: "Zo7al Launcher",
     description:
-      "完全なアラビア語UI、Fabric・Quilt・Forge・NeoForgeのワンクリック導入、Modrinth/CurseForge対応、Zo7al Client内蔵のMinecraft: Java Editionランチャー。",
+      "完全なアラビア語UI、Fabric・Quilt・Forge・NeoForgeのワンクリック導入、Modrinth/CurseForge対応、Zo7al Client内蔵のMinecraft Java・Bedrockランチャー。",
   },
   hero: {
-    eyebrow: "Minecraft Java ランチャー",
+    eyebrow: "Minecraft Java・Bedrock ランチャー",
     title: "Zo7al Launcher",
     tagline: "アラビア語プレイヤーのためのMinecraftランチャー",
-    text: "アラビア語（RTL）と英語に完全対応。ローダーとJavaをワンクリック導入、MOD・MODパック閲覧、Zo7al Client内蔵。",
+    text: "JavaもBedrockもひとつのランチャーで。アラビア語（RTL）と英語に完全対応。ローダーとJavaをワンクリック導入、MOD・MODパック閲覧、Zo7al Client内蔵。",
     download: "ランチャーをダウンロード",
     tour: "ツアーを見る",
     version: "バージョン",
@@ -582,7 +582,7 @@ const ja: Copy = {
     soundOn: "音声をオン",
     soundOff: "ミュート",
   },
-  highlights: ["完全アラビア語UI", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Java自動インストール", "Zo7al Clientに80+MOD"],
+  highlights: ["完全アラビア語UI", "Java & Bedrock", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Java自動インストール", "Zo7al Clientに80+MOD"],
   features: {
     eyebrow: "機能",
     title: "Minecraftをひとつに",
@@ -648,7 +648,7 @@ const ja: Copy = {
     reqTitle: "動作環境",
     reqs: [
       { label: "OS", value: "Windows 10 以降" },
-      { label: "ゲーム", value: "Minecraft: Java Edition" },
+      { label: "ゲーム", value: "Minecraft Java または Bedrock" },
       { label: "Java", value: "自動インストール" },
     ],
     latestLabel: "最新バージョン",
@@ -678,13 +678,13 @@ const ko: Copy = {
   meta: {
     title: "Zo7al Launcher",
     description:
-      "완전한 아랍어 UI, Fabric·Quilt·Forge·NeoForge 원클릭 설치, Modrinth 및 CurseForge 모드 지원, Zo7al Client 내장 Minecraft: Java Edition 런처.",
+      "완전한 아랍어 UI, Fabric·Quilt·Forge·NeoForge 원클릭 설치, Modrinth 및 CurseForge 모드 지원, Zo7al Client 내장 Minecraft Java 및 Bedrock 런처.",
   },
   hero: {
-    eyebrow: "Minecraft Java 런처",
+    eyebrow: "Minecraft Java 및 Bedrock 런처",
     title: "Zo7al Launcher",
     tagline: "아랍어 플레이어를 위한 Minecraft 런처",
-    text: "아랍어(RTL)와 영어를 완벽 지원합니다. 로더와 Java 원클릭 설치, 모드팩 탐색, Zo7al Client 기본 내장.",
+    text: "Java와 Bedrock을 하나의 런처에서. 아랍어(RTL)와 영어를 완벽 지원합니다. 로더와 Java 원클릭 설치, 모드팩 탐색, Zo7al Client 기본 내장.",
     download: "런처 다운로드",
     tour: "둘러보기",
     version: "버전",
@@ -694,7 +694,7 @@ const ko: Copy = {
     soundOn: "소리 켜기",
     soundOff: "음소거",
   },
-  highlights: ["완전한 아랍어 UI", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Java 자동 설치", "Zo7al Client 80+ 모드"],
+  highlights: ["완전한 아랍어 UI", "Java & Bedrock", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Java 자동 설치", "Zo7al Client 80+ 모드"],
   features: {
     eyebrow: "기능",
     title: "모든 Minecraft를 한곳에",
@@ -760,7 +760,7 @@ const ko: Copy = {
     reqTitle: "요구 사양",
     reqs: [
       { label: "운영체제", value: "Windows 10 이상" },
-      { label: "게임", value: "Minecraft: Java Edition" },
+      { label: "게임", value: "Minecraft Java 또는 Bedrock" },
       { label: "Java", value: "자동 설치" },
     ],
     latestLabel: "최신 버전",
@@ -790,13 +790,13 @@ const zh: Copy = {
   meta: {
     title: "Zo7al Launcher",
     description:
-      "拥有完整阿拉伯语界面、一键安装 Fabric/Quilt/Forge/NeoForge、支持 Modrinth 与 CurseForge 模组并内置 Zo7al Client 的 Minecraft: Java Edition 启动器。",
+      "拥有完整阿拉伯语界面、一键安装 Fabric/Quilt/Forge/NeoForge、支持 Modrinth 与 CurseForge 模组并内置 Zo7al Client 的 Minecraft Java 版与基岩版启动器。",
   },
   hero: {
-    eyebrow: "Minecraft Java 启动器",
+    eyebrow: "Minecraft Java 版与基岩版启动器",
     title: "Zo7al Launcher",
     tagline: "为阿拉伯语玩家打造的 Minecraft 启动器",
-    text: "完整的从右到左阿拉伯语与英语界面。一键安装加载器与 Java，完整浏览模组与整合包，并内置 Zo7al Client。",
+    text: "Java 版与基岩版，一个启动器搞定。完整的从右到左阿拉伯语与英语界面。一键安装加载器与 Java，完整浏览模组与整合包，并内置 Zo7al Client。",
     download: "下载启动器",
     tour: "查看导览",
     version: "版本",
@@ -806,7 +806,7 @@ const zh: Copy = {
     soundOn: "开启声音",
     soundOff: "静音",
   },
-  highlights: ["完整阿拉伯语界面", "Fabric · Quilt · Forge · NeoForge", "Modrinth 与 CurseForge", "自动安装 Java", "Zo7al Client 内置 80+ 模组"],
+  highlights: ["完整阿拉伯语界面", "Java & Bedrock", "Fabric · Quilt · Forge · NeoForge", "Modrinth 与 CurseForge", "自动安装 Java", "Zo7al Client 内置 80+ 模组"],
   features: {
     eyebrow: "功能",
     title: "Minecraft 的一切尽在一处",
@@ -872,7 +872,7 @@ const zh: Copy = {
     reqTitle: "系统要求",
     reqs: [
       { label: "系统", value: "Windows 10 或更高版本" },
-      { label: "游戏", value: "Minecraft: Java Edition" },
+      { label: "游戏", value: "Minecraft Java 版或基岩版" },
       { label: "Java", value: "自动安装" },
     ],
     latestLabel: "最新版本",

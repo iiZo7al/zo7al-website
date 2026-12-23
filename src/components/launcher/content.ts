@@ -1,12 +1,12 @@
 /**
  * Zo7al Launcher page copy (Arabic + English).
- * Every claim here comes from the launcher's README (release 0.6.2) or from
+ * Every claim here comes from the launcher's README and release notes (1.5.0) or from
  * real screenshots of the launcher and Zo7al Client. Keep it that way:
  * no invented numbers (downloads, users, ratings).
  * Locales other than "ar" fall back to English.
  */
 
-export const LAUNCHER_VERSION = "0.6.2";
+export const LAUNCHER_VERSION = "1.5.0";
 /** Fallback when the latest installer can't be looked up: the releases page. */
 export const DOWNLOAD_URL = "https://github.com/iiZo7al/zo7al-launcher/releases/latest";
 /** GitHub API for the newest release; the page picks its Windows installer (.exe). */
@@ -19,9 +19,9 @@ export type LauncherLocale = "ar" | "en" | "de" | "es" | "fr" | "ja" | "ko" | "p
 /** The newest installer, as read from GitHub. */
 export type LatestInstaller = { url: string; version: string };
 
-/** Direct link to the 0.6.2 installer (checked Dec 20, 2026). Used when GitHub can't be asked for a newer one. */
+/** Direct link to the 1.5.0 installer (checked Dec 23, 2026). Used when GitHub can't be asked for a newer one. */
 export const FALLBACK_INSTALLER: LatestInstaller = {
-  url: "https://github.com/iiZo7al/zo7al-launcher/releases/download/v0.6.2/Zo7al-Launcher-Setup-0.6.2.exe",
+  url: "https://github.com/iiZo7al/zo7al-launcher/releases/download/v1.5.0/Zo7al-Launcher-Setup-1.5.0.exe",
   version: LAUNCHER_VERSION,
 };
 
@@ -109,13 +109,13 @@ const ar: Copy = {
   meta: {
     title: "Zo7al Launcher",
     description:
-      "لانشر ماينكرافت جافا بواجهة عربية كاملة، تثبيت بضغطة لـ Fabric وQuilt وForge وNeoForge، مودات وحزم من Modrinth وCurseForge، ومعه Zo7al Client.",
+      "لانشر ماينكرافت Java وBedrock بواجهة عربية كاملة، تثبيت بضغطة لـ Fabric وQuilt وForge وNeoForge، مودات وحزم من Modrinth وCurseForge، ومعه Zo7al Client.",
   },
   hero: {
-    eyebrow: "لانشر ماينكرافت جافا",
+    eyebrow: "لانشر ماينكرافت Java وBedrock",
     title: "Zo7al Launcher",
     tagline: "لانشر ماينكرافت عربي من أول يوم",
-    text: "واجهة عربية كاملة من اليمين لليسار، تثبيت بضغطة للودرات والجافا، مودات وحزم بصفحاتها الكاملة، وZo7al Client جاهز داخل اللعبة.",
+    text: "العب Java وBedrock من لانشر واحد: واجهة عربية كاملة من اليمين لليسار، تثبيت بضغطة للودرات والجافا، مودات وحزم بصفحاتها الكاملة، وZo7al Client جاهز داخل اللعبة.",
     download: "حمّل اللانشر",
     tour: "جولة في اللانشر",
     version: "الإصدار",
@@ -125,7 +125,7 @@ const ar: Copy = {
     soundOn: "شغّل الصوت",
     soundOff: "اكتم الصوت",
   },
-  highlights: ["واجهة عربية كاملة", "Fabric · Quilt · Forge · NeoForge", "Modrinth و CurseForge", "تثبيت الجافا تلقائي", "أكثر من 80 مود في Zo7al Client"],
+  highlights: ["واجهة عربية كاملة", "Java و Bedrock", "Fabric · Quilt · Forge · NeoForge", "Modrinth و CurseForge", "تثبيت الجافا تلقائي", "أكثر من 80 مود في Zo7al Client"],
   features: {
     eyebrow: "المميزات",
     title: "كل ماينكرافت في مكان واحد",
@@ -191,7 +191,7 @@ const ar: Copy = {
     reqTitle: "المتطلبات",
     reqs: [
       { label: "النظام", value: "Windows 10 أو أحدث" },
-      { label: "اللعبة", value: "Minecraft: Java Edition" },
+      { label: "اللعبة", value: "Minecraft Java أو Bedrock" },
       { label: "الجافا", value: "يتثبت تلقائياً" },
     ],
     latestLabel: "آخر إصدار",
@@ -221,13 +221,13 @@ const en: Copy = {
   meta: {
     title: "Zo7al Launcher",
     description:
-      "A Minecraft: Java Edition launcher with a full Arabic interface, one-click Fabric, Quilt, Forge and NeoForge, Modrinth and CurseForge mods, and Zo7al Client built in.",
+      "A Minecraft Java and Bedrock launcher with a full Arabic interface, one-click Fabric, Quilt, Forge and NeoForge, Modrinth and CurseForge mods, and Zo7al Client built in.",
   },
   hero: {
-    eyebrow: "Minecraft Java launcher",
+    eyebrow: "Minecraft Java & Bedrock launcher",
     title: "Zo7al Launcher",
     tagline: "The Minecraft launcher made for Arabic players",
-    text: "A full right-to-left Arabic interface, and English too. One-click loaders and Java, mods and modpacks with their full pages, and Zo7al Client ready in game.",
+    text: "Play Java and Bedrock from one launcher. A full right-to-left Arabic interface, and English too. One-click loaders and Java, mods and modpacks with their full pages, and Zo7al Client ready in game.",
     download: "Download the launcher",
     tour: "Take the tour",
     version: "Version",
@@ -237,7 +237,7 @@ const en: Copy = {
     soundOn: "Turn sound on",
     soundOff: "Mute",
   },
-  highlights: ["Full Arabic interface", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Java installed for you", "80+ mods in Zo7al Client"],
+  highlights: ["Full Arabic interface", "Java & Bedrock", "Fabric · Quilt · Forge · NeoForge", "Modrinth & CurseForge", "Java installed for you", "80+ mods in Zo7al Client"],
   features: {
     eyebrow: "Features",
     title: "All of Minecraft in one place",
@@ -303,7 +303,7 @@ const en: Copy = {
     reqTitle: "Requirements",
     reqs: [
       { label: "System", value: "Windows 10 or newer" },
-      { label: "Game", value: "Minecraft: Java Edition" },
+      { label: "Game", value: "Minecraft Java or Bedrock" },
       { label: "Java", value: "Installed for you" },
     ],
     latestLabel: "Latest release",
@@ -330,6 +330,7 @@ const en: Copy = {
 };
 
 import { EXTRA_LAUNCHER_CONTENT } from "./content-locales";
+import { WHATS_NEW, type WhatsNew } from "./whats-new";
 
 const CONTENT: Record<LauncherLocale, Copy> = { ar, en, ...EXTRA_LAUNCHER_CONTENT };
 
@@ -337,8 +338,11 @@ export function toLauncherLocale(locale: string): LauncherLocale {
   return locale in CONTENT ? (locale as LauncherLocale) : "en";
 }
 
-export function getLauncherContent(locale: string): Copy {
-  return CONTENT[toLauncherLocale(locale)];
+/** Page copy with the current release's section, and its questions first in the FAQ. */
+export function getLauncherContent(locale: string): Copy & { whatsNew: WhatsNew } {
+  const key = toLauncherLocale(locale);
+  const copy = CONTENT[key], whatsNew = WHATS_NEW[key];
+  return { ...copy, whatsNew, faq: { ...copy.faq, items: [...whatsNew.faq, ...copy.faq.items] } };
 }
 
 export const SHOWCASE_ORDER: ShowcaseKey[] = ["home", "discover", "library", "versions", "skins", "editor", "stats", "settings"];
