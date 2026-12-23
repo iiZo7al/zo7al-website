@@ -68,7 +68,7 @@ export default async function Footer() {
                   {l.key === "solar" ? (
                     <Image src="/assets/site/solar-clan-logo.png" width={15} height={15} alt="" className="inline-block object-contain shrink-0" />
                   ) : l.key === "launcher" ? (
-                    <Image src="/assets/site/launcher-app-icon.png" width={15} height={15} alt="" className="inline-block object-contain shrink-0" />
+                    <Image src="/assets/site/launcher-nav-icon.png" width={15} height={15} alt="" className="inline-block object-contain shrink-0" />
                   ) : (
                     <SolidIcon name={FOOTER_ICONS[l.key]} size={15} className="shrink-0" />
                   )}

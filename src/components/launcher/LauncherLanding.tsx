@@ -259,7 +259,7 @@ function Hero({ c, locale, version }: { c: ReturnType<typeof getLauncherContent>
             className="flex items-center gap-4"
           >
             <span className="zl-icon relative inline-flex">
-              <Image src="/assets/site/launcher-app-icon.png" alt="" width={72} height={72} priority className="h-16 w-16 sm:h-[72px] sm:w-[72px]" />
+              <Image src={asset("zo7al-launcher-icon.png")} alt="" width={72} height={72} priority className="h-16 w-16 sm:h-[72px] sm:w-[72px]" />
             </span>
           </motion.div>
 
@@ -734,7 +734,7 @@ function FinalCta({ c, version }: { c: ReturnType<typeof getLauncherContent>; ve
             <div className="absolute inset-0" style={{ background: "radial-gradient(70% 90% at 50% 0%, rgba(255,122,0,.35), transparent 70%), linear-gradient(180deg, rgba(7,8,11,.35), rgba(7,8,11,.92))" }} />
           </div>
           <div className="relative">
-            <Image src="/assets/site/launcher-app-icon.png" alt="" width={88} height={88} className="zl-icon mx-auto h-20 w-20" />
+            <Image src={asset("zo7al-launcher-icon.png")} alt="" width={88} height={88} className="zl-icon mx-auto h-20 w-20" />
             <h2 className="text-display mt-8 text-4xl sm:text-5xl md:text-6xl">{c.cta.title}</h2>
             <p className="mx-auto mt-4 max-w-md text-lg text-[var(--text-muted)]">{c.cta.text}</p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
