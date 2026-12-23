@@ -1,13 +1,42 @@
 import { randomUUID, createHash } from "node:crypto";
-import { hasAdminSession } from "@/lib/server/admin-account";
+import { getAdminPermissions } from "@/lib/server/admin-account";
+import { hasDashboardPermission, requestPermissions } from "@/lib/data/dashboard-permissions";
 import {  privateHeaders, readJSON, sameOrigin } from "@/lib/server/site-security";
 import { siteDatabase } from "@/lib/server/site-db";
 import { saveContent, retryOrderNotification, retryApplicationNotification, limitAttempt } from "@/lib/server/site-content";
 import { validReview } from "@/lib/data/hub-validation";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const contentKinds = ["news","event","rule"] as const;
+const isContentKind = (kind: unknown): kind is typeof contentKinds[number] => contentKinds.includes(kind as typeof contentKinds[number]);
+type Permissions = readonly string[];
+const canUseRequest = (permissions: Permissions, row: { kind: string; payload?: unknown }) => requestPermissions(row.kind, row.payload).some(permission => hasDashboardPermission(permissions, permission));
+
+/** Whether this admin may run the action, looking up the stored row so its real section decides. */
+async function mayWrite(permissions: Permissions, body: {action?:string;value?:unknown;id?:unknown}) {
+  if (hasDashboardPermission(permissions, "all")) return true;
+  const value = body?.value && typeof body.value === "object" ? body.value as Record<string, unknown> : {};
+  const rowId = body?.action === "content" || body?.action === "review" ? value.id : body?.id;
+  const validId = typeof rowId === "string" && uuidPattern.test(rowId);
+  if (body?.action === "content" || body?.action === "delete") {
+    if (body.action === "content" && !(isContentKind(value.kind) && hasDashboardPermission(permissions, value.kind))) return false;
+    if (!validId) return body.action === "content" && rowId == null;
+    const row = (await (await siteDatabase()).query("SELECT kind FROM site_content WHERE id=$1",[rowId])).rows[0];
+    return row ? isContentKind(row.kind) && hasDashboardPermission(permissions, row.kind) : body.action === "content";
+  }
+  if (body?.action === "retryDiscord") return hasDashboardPermission(permissions, "orders");
+  if (body?.action === "importSolar") return hasDashboardPermission(permissions, "solar:excel");
+  if (body?.action === "review" || body?.action === "retryApplication" || body?.action === "deleteRequest") {
+    if (!validId) return false;
+    const row = (await (await siteDatabase()).query("SELECT kind,payload FROM site_requests WHERE id=$1",[rowId])).rows[0];
+    return !!row && canUseRequest(permissions, row);
+  }
+  return false;
+}
 export async function GET(request: Request) {
-  if (!await hasAdminSession(request)) return Response.json({error:"UNAUTHORIZED"},{status:401,headers:privateHeaders});
+  const auth = await getAdminPermissions(request);
+  if (!auth) return Response.json({error:"UNAUTHORIZED"},{status:401,headers:privateHeaders});
   try {
     const db = await siteDatabase();
     const [content,requests,orders] = await Promise.all([
@@ -15,14 +44,22 @@ export async function GET(request: Request) {
       db.query('SELECT id,kind,payload,status,public_note AS "note",created_at AS "createdAt",discord_receipt AS "discordReceipt" FROM site_requests ORDER BY created_at DESC LIMIT 250'),
       db.query('SELECT id,username,items,discord_receipt AS "discordReceipt",created_at AS "createdAt" FROM site_orders ORDER BY created_at DESC LIMIT 100')
     ]);
-    return Response.json({content:content.rows,requests:requests.rows,orders:orders.rows},{headers:privateHeaders});
+    // Each admin receives only the sections they were given.
+    const { permissions } = auth;
+    return Response.json({
+      content: content.rows.filter(row => isContentKind(row.kind) && hasDashboardPermission(permissions, row.kind)),
+      requests: requests.rows.filter(row => canUseRequest(permissions, row)),
+      orders: hasDashboardPermission(permissions, "orders") ? orders.rows : [],
+    },{headers:privateHeaders});
   } catch { return Response.json({error:"UNAVAILABLE"},{status:503,headers:privateHeaders}); }
 }
 export async function POST(request: Request) {
-  if (!await hasAdminSession(request)) return Response.json({error:"UNAUTHORIZED"},{status:401,headers:privateHeaders});
+  const auth = await getAdminPermissions(request);
+  if (!auth) return Response.json({error:"UNAUTHORIZED"},{status:401,headers:privateHeaders});
   if (!sameOrigin(request)) return Response.json({error:"INVALID"},{status:403,headers:privateHeaders});
   try {
     const body = await readJSON(request,131072) as {action?:string;value?:unknown;id?:unknown};
+    if (!await mayWrite(auth.permissions, body)) return Response.json({error:"FORBIDDEN"},{status:403,headers:privateHeaders});
     if (body?.action === "content") { const id = await saveContent(body.value); return Response.json({ok:true,id},{headers:privateHeaders}); }
     if (body?.action === "retryDiscord" && typeof body.id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id)) { await retryOrderNotification(body.id); return Response.json({ok:true},{headers:privateHeaders}); }
     if (body?.action === "retryApplication" && typeof body.id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id)) {

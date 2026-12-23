@@ -38,10 +38,10 @@ test('QR accepts native SVG/data forms and rejects remote/executable sources',()
  for(const bad of ['https://evil.test/qr','javascript:alert(1)','<svg>','data:image/svg+xml;utf-8,%ZZ','x'.repeat(100001),null])assert.equal(authenticatorQR(bad),'');
 });
 test('dashboard authorizes immutable owner ID and enforces MFA, ban and deletion',async()=>{
- activeId=memberId;assert.equal(await owner.hasAdminSession(req()),false);
- activeId=ownerId;assert.equal(await owner.hasAdminSession(req()),true);
- factors=[{id:memberId,factor_type:'totp',status:'verified'}];assert.equal(await owner.hasAdminSession(req()),false);aal='aal2';assert.equal(await owner.hasAdminSession(req()),true);
- await pool.query("UPDATE site_accounts SET banned_until=now()+interval '1 hour' WHERE id=$1",[ownerId]);assert.equal(await owner.hasAdminSession(req()),false);await pool.query('UPDATE site_accounts SET banned_until=NULL WHERE id=$1',[ownerId]);
+ activeId=memberId;assert.equal(await owner.hasAdminSession(req(),'overview'),false);
+ activeId=ownerId;assert.equal(await owner.hasAdminSession(req(),'overview'),true);
+ factors=[{id:memberId,factor_type:'totp',status:'verified'}];assert.equal(await owner.hasAdminSession(req(),'overview'),false);aal='aal2';assert.equal(await owner.hasAdminSession(req(),'overview'),true);
+ await pool.query("UPDATE site_accounts SET banned_until=now()+interval '1 hour' WHERE id=$1",[ownerId]);assert.equal(await owner.hasAdminSession(req(),'overview'),false);await pool.query('UPDATE site_accounts SET banned_until=NULL WHERE id=$1',[ownerId]);
  factors=[];aal='aal1';activeId=memberId;
 });
 test('self deletion requires explicit same-origin confirmation and protects owner',async()=>{
@@ -69,4 +69,14 @@ test('daily deletion job rejects unauthenticated callers and accepts its private
  assert.equal((await cron.GET(new Request('https://zo7al.test/api/cron/account-deletions'))).status,401);
  assert.equal((await cron.GET(new Request('https://zo7al.test/api/cron/account-deletions',{headers:{authorization:'Bearer wrong'}}))).status,401);
  const response=await cron.GET(new Request('https://zo7al.test/api/cron/account-deletions',{headers:{authorization:'Bearer '+process.env.CRON_SECRET}}));assert.equal(response.status,200);assert.deepEqual(await response.json(),{deleted:0,failed:0});
+});
+test('dashboard permissions open only their own sections',async()=>{
+ const limited='c1234567-1234-1234-1234-123456789abc';activeId=limited;
+ await pool.query('INSERT INTO site_accounts(id,name,username) VALUES($1,$2,$3)',[limited,'Solar Admin','SolarAdmin']);
+ await pool.query('INSERT INTO site_dashboard_permissions(user_id,permissions) VALUES($1,$2::jsonb)',[limited,JSON.stringify(['solar:warnings'])]);
+ assert.equal(await owner.hasAdminSession(req(),'solar:warnings'),true);
+ assert.equal(await owner.hasAdminSession(req(),['news','solar:warnings']),true);
+ for(const blocked of ['console','connections','orders','youtube','badges','profiles','all'])assert.equal(await owner.hasAdminSession(req(),blocked),false);
+ assert.equal(await owner.hasAdminSession(req(),[]),false);
+ activeId=memberId;
 });

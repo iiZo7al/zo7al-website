@@ -23,7 +23,7 @@ async function connectionFor(server: unknown) {
   return connection && server ? {...connection,account:String(server)} : connection;
 }
 export async function GET(request: Request) {
-  if (!await hasAdminSession(request)) return json({error:"UNAUTHORIZED"},401);
+  if (!await hasAdminSession(request, "console")) return json({error:"UNAUTHORIZED"},401);
   try {
     const input=Object.fromEntries(new URL(request.url).searchParams);
     const operation=pelicanRead(input.resource,input);
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
   } catch(error) { return failure(error); }
 }
 export async function POST(request: Request) {
-  if (!await hasAdminSession(request)) return json({error:"UNAUTHORIZED"},401);
+  if (!await hasAdminSession(request, "console")) return json({error:"UNAUTHORIZED"},401);
   if (!sameOrigin(request)) return json({error:"INVALID"},403);
   try {
     const input=object(await readJSON(request,2100000));

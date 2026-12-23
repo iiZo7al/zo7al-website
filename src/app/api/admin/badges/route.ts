@@ -6,7 +6,7 @@ import { limitAttempt } from '@/lib/server/site-content';
 import { isUUID } from '@/lib/data/community';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export async function GET(request: Request) { if (!await hasAdminSession(request))
+export async function GET(request: Request) { if (!await hasAdminSession(request, 'badges'))
     return Response.json({ error: 'UNAUTHORIZED' }, { status: 401, headers: privateHeaders }); try {
     const db = await siteDatabase(), q = new URL(request.url).searchParams.get('q')?.slice(0, 64) ?? '', [badges, members] = await Promise.all([db.query('SELECT b.id,b.name,b.archived,json_build_object(\'id\',i.id,\'width\',i.width,\'height\',i.height) AS image FROM site_badges b JOIN site_content_images i ON i.id=b.image_id ORDER BY b.created_at DESC LIMIT 100'), db.query("SELECT a.id,a.name,a.username,a.avatar,COALESCE(array_agg(m.badge_id) FILTER(WHERE m.badge_id IS NOT NULL),'{}') AS badges FROM site_accounts a LEFT JOIN site_member_badges m ON m.user_id=a.id WHERE a.deleted_at IS NULL AND a.auth_purged_at IS NULL AND (a.name ILIKE $1 OR a.username ILIKE $1) GROUP BY a.id ORDER BY a.updated_at DESC LIMIT 100", ['%' + q.replace(/[\\%_]/g, '\\$&') + '%'])]);
     return Response.json({ badges: badges.rows, members: members.rows }, { headers: privateHeaders });
@@ -14,7 +14,7 @@ export async function GET(request: Request) { if (!await hasAdminSession(request
 catch {
     return Response.json({ error: 'UNAVAILABLE' }, { status: 503, headers: privateHeaders });
 } }
-export async function POST(request: Request) { if (!await hasAdminSession(request))
+export async function POST(request: Request) { if (!await hasAdminSession(request, 'badges'))
     return Response.json({ error: 'UNAUTHORIZED' }, { status: 401, headers: privateHeaders }); if (!sameOrigin(request))
     return Response.json({ error: 'INVALID' }, { status: 403, headers: privateHeaders }); try {
     if (!await limitAttempt('admin:badges', 60, 600))

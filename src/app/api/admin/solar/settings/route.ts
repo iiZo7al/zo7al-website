@@ -1,7 +1,6 @@
 import { hasAdminSession } from "@/lib/server/admin-account";
 import { privateHeaders, readJSON, sameOrigin } from "@/lib/server/site-security";
 import { getSolarSettings, saveSolarSettings } from "@/lib/server/solar-settings";
-import type { SolarAdminSubType, SolarRole } from "@/lib/data/solar";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

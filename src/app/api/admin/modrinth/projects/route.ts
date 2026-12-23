@@ -8,7 +8,7 @@ async function publicJSON(path: string) { const r = await fetch('https://api.mod
     throw Error(); const text = await r.text(); if (text.length > 2000000)
     throw Error(); return JSON.parse(text); }
 export async function GET(request: Request) {
-    if (!await hasAdminSession(request))
+    if (!await hasAdminSession(request, 'modrinth'))
         return Response.json({ error: 'UNAUTHORIZED' }, { status: 401, headers: privateHeaders });
     try {
         const auth = await modrinthAuth(), url = new URL(request.url), id = url.searchParams.get('project');

@@ -71,6 +71,13 @@ export default function SolarTournamentsManager({
     return base;
   }, [customGames, isAr]);
 
+  // Kept in state so rendering stays pure; ticks so ended items move on their own.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
@@ -102,7 +109,7 @@ export default function SolarTournamentsManager({
   }, [onExpired]);
 
   useEffect(() => {
-    void loadAll();
+    queueMicrotask(() => void loadAll());
   }, [loadAll]);
 
   const handleGameChange = (nextGameId: string) => {
@@ -218,7 +225,6 @@ export default function SolarTournamentsManager({
     }
   };
 
-  const now = Date.now();
   const activeTournaments = tournaments.filter((t) => !isTournamentEnded(t, now));
   const endedTournaments = tournaments.filter((t) => isTournamentEnded(t, now));
 

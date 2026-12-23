@@ -62,11 +62,12 @@ export async function getAdminPermissions(
 /** Authorize the remotely validated immutable member ID, never an email/name/provider metadata claim. */
 export async function hasAdminSession(
   request: Request,
-  requiredPermission?: DashboardPermission,
+  /** One permission, or a list where holding any one of them is enough. Required, so no route can forget it. */
+  requiredPermission: DashboardPermission | readonly DashboardPermission[],
 ): Promise<boolean> {
   const auth = await getAdminPermissions(request);
   if (!auth) return false;
-  if (!requiredPermission) return true;
-  return hasDashboardPermission(auth.permissions, requiredPermission);
+  const required: readonly DashboardPermission[] = typeof requiredPermission === 'string' ? [requiredPermission] : requiredPermission;
+  return required.some((permission) => hasDashboardPermission(auth.permissions, permission));
 }
 

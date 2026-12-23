@@ -66,6 +66,13 @@ export default function SolarWarningsManager({
   const [customStartDate, setCustomStartDate] = useState(todayIso);
   const [customEndDate, setCustomEndDate] = useState("");
 
+  // Kept in state so rendering stays pure; ticks so ended items move on their own.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
@@ -466,7 +473,6 @@ export default function SolarWarningsManager({
       </form>
 
       {(() => {
-        const now = Date.now();
         const activePledges = pledges.filter((p) => Date.parse(p.expiresAt) > now);
         const endedPledges = pledges.filter((p) => Date.parse(p.expiresAt) <= now);
 

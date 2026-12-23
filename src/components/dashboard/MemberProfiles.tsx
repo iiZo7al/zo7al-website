@@ -33,8 +33,10 @@ type Profile = {
 };
 export default function MemberProfiles({
   onExpired,
+  canManagePermissions,
 }: {
   onExpired: () => void;
+  canManagePermissions: boolean;
 }) {
   const t = useTranslations("account"),
     h = useTranslations("hub"),
@@ -217,7 +219,7 @@ export default function MemberProfiles({
               </div>
               {!p.deletedAt && (
                 <div className="dash-actions">
-                  {!p.isOwner && (
+                  {canManagePermissions && !p.isOwner && (
                     <button
                       type="button"
                       className="dash-button"

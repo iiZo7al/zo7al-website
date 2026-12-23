@@ -67,6 +67,12 @@ export async function POST(request: Request) {
     )
       throw Error("INVALID");
     if (body.action === "permissions") {
+      // Only full admins may hand out access; otherwise a "profiles" holder could grant themselves everything.
+      if (!await hasAdminSession(request, "all"))
+        return Response.json(
+          { error: "FORBIDDEN" },
+          { status: 403, headers: privateHeaders },
+        );
       if (isOwnerAccount(body.id)) throw Error("INVALID");
       const perms = normalizeDashboardPermissions(body.permissions);
       const db = await siteDatabase();
@@ -91,6 +97,7 @@ export async function POST(request: Request) {
       }
       return Response.json({ ok: true, permissions: perms }, { headers: privateHeaders });
     }
+    if (isOwnerAccount(body.id)) throw Error("INVALID");
     if(body.action === "delete") {await permanentlyDeleteAccount(body.id);return Response.json({ok:true},{headers:privateHeaders});}
     const reason = typeof body.reason === "string" ? body.reason.trim() : "";
     if (reason.length > 500) throw Error("INVALID");

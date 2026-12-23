@@ -35,7 +35,9 @@ const discord=stub(`export async function notifyDiscord(...args){const s=globalT
 const replacements={"@/lib/server/account-auth":stub(`export class AccountError extends Error {} export function accountHeaders(){return new Headers({"Cache-Control":"private, no-store"});}export async function requireAccount(){return {id:"a1234567-1234-1234-1234-123456789abc"};}export async function accountUser(){return null;}`),"@/lib/server/site-db":db,"@/lib/server/site-content":content,"@/lib/server/site-security":security,"@/lib/data/hub-validation":validation,"@/lib/server/discord-notifications":discord};
 const support=await import(moduleUrl("src/app/api/support/route.ts",replacements));
 const events=await import(moduleUrl("src/app/api/events/register/route.ts",replacements));
-const admin=await import(moduleUrl("src/app/api/admin/hub/route.ts",replacements));
+const permissionsModule=moduleUrl("src/lib/data/dashboard-permissions.ts");
+const adminAccount=stub(`import {hasAdminSession} from ${JSON.stringify(security)};export async function getAdminPermissions(request){const limited=globalThis.__zo7alHubTest.state.permissions;if(limited)return {permissions:limited,isOwner:false};return hasAdminSession(request)?{permissions:["all"],isOwner:true}:null;}`);
+const admin=await import(moduleUrl("src/app/api/admin/hub/route.ts",{...replacements,"@/lib/server/admin-account":adminAccount,"@/lib/data/dashboard-permissions":permissionsModule}));
 const tracking=await import(moduleUrl("src/app/api/tracking/route.ts",{...replacements,"@/lib/server/account-auth":stub(`export class AccountError extends Error {} export function accountHeaders(){return new Headers({"Cache-Control":"private, no-store"});}export async function requireAccount(){return {id:"a1234567-1234-1234-1234-123456789abc"};}export async function accountUser(){return null;}`),"@/lib/server/tebex":stub('export function tebexToken(){return "test";}export async function tebexRequest(){return {data:globalThis.__zo7alHubTest.state.basket};}')}));
 const reference="a1234567-1234-1234-1234-123456789abc",token="a".repeat(64);
 const req=(path,body,headers={})=>new Request("https://zo7al.test"+path,{method:"POST",headers:{origin:"https://zo7al.test","content-type":"application/json","x-forwarded-for":"192.0.2.10",...headers},body:JSON.stringify(body)});
@@ -245,4 +247,37 @@ test("Discord fallback uses the existing hook, square logo and all report text w
  globalThis.fetch=async()=>Response.json({});
  await assert.rejects(notification.notifyDiscord("event",reference,{Event:"Tournament"}));
  }finally{restoreEnv(saved);globalThis.fetch=savedFetch;}
+});
+test("limited admins read and change only the sections they were given",async()=>{
+ const original=database.query,removed=[];
+ const rows={content:[{id:"c1",kind:"news"},{id:"c2",kind:"rule"}],requests:[
+  {id:"r1",kind:"application",payload:{platform:"solar"}},{id:"r2",kind:"application",payload:{platform:"solar-leave"}},
+  {id:"r3",kind:"application",payload:{platform:"youtube"}},{id:"r4",kind:"support",payload:{email:"private@example.com"}},{id:"r5",kind:"event",payload:{}}],orders:[{id:"o1"}]};
+ let stored=null;
+ database.query=async(sql,args)=>{
+  if(sql.includes("FROM site_orders"))return {rows:rows.orders};
+  if(sql.startsWith("SELECT id,kind,payload"))return {rows:rows.requests};
+  if(sql.includes("FROM site_content c"))return {rows:rows.content};
+  if(sql.startsWith("SELECT kind"))return {rows:stored?[stored]:[]};
+  removed.push({sql,args});return {rows:[],rowCount:1};
+ };
+ const read=async permissions=>{state.permissions=permissions;const r=await admin.GET(new Request("https://zo7al.test/api/admin/hub"));assert.equal(r.status,200);const v=await r.json();return [v.content.map(x=>x.id),v.requests.map(x=>x.id),v.orders.length];};
+ const write=async(permissions,body,row=null)=>{state.permissions=permissions;stored=row;return (await admin.POST(req("/api/admin/hub",body))).status;};
+ try {
+  assert.deepEqual(await read(["solar:applicants","solar:warnings"]),[[],["r1"],0]);
+  assert.deepEqual(await read(["solar:leaves"]),[[],["r2"],0]);
+  assert.deepEqual(await read(["news"]),[["c1"],[],0]);
+  assert.deepEqual(await read(["support","orders"]),[[],["r4"],1]);
+  assert.deepEqual(await read(["all"]),[["c1","c2"],["r1","r2","r3","r4","r5"],1]);
+  const solar=["solar:applicants"];
+  assert.equal(await write(solar,{action:"deleteRequest",id:reference},{kind:"support",payload:{}}),403);
+  assert.equal(await write(solar,{action:"delete",id:reference},{kind:"news"}),403);
+  assert.equal(await write(solar,{action:"retryDiscord",id:reference}),403);
+  assert.equal(await write(solar,{action:"importSolar",value:[{name:"x"}]}),403);
+  assert.equal(await write(solar,{action:"content",value:{kind:"news"}}),403);
+  assert.equal(await write(["news"],{action:"content",value:{kind:"news",id:reference}},{kind:"rule"}),403);
+  assert.equal(removed.length,0);
+  assert.equal(await write(["news"],{action:"delete",id:reference},{kind:"news"}),200);
+  assert.equal(await write(["support"],{action:"deleteRequest",id:reference},{kind:"support",payload:{}}),200);
+ } finally {database.query=original;delete state.permissions;}
 });

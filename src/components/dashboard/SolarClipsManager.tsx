@@ -75,7 +75,7 @@ export default function SolarClipsManager({
   }, [onExpired]);
 
   useEffect(() => {
-    loadClips();
+    queueMicrotask(() => void loadClips());
   }, [loadClips]);
 
   const setTodayTime = (hoursFromNow: number) => {

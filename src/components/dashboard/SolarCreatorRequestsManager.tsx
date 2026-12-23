@@ -50,7 +50,7 @@ export default function SolarCreatorRequestsManager({
   }, [onExpired]);
 
   useEffect(() => {
-    loadRequests();
+    queueMicrotask(() => void loadRequests());
   }, [loadRequests]);
 
   const handleDelete = async (id: string) => {

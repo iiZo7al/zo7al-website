@@ -15,18 +15,21 @@ function failed(error: unknown) {
   return json({ error: code }, code === "INVALID" ? 400 : code === "YT_UNAVAILABLE" ? 503 : 409);
 }
 export async function GET(request: Request) {
-  if (!await hasAdminSession(request)) return json({ error: "UNAUTHORIZED" }, 401);
+  if (!await hasAdminSession(request, ["youtube", "connections"])) return json({ error: "UNAUTHORIZED" }, 401);
   try {
     const params = Object.fromEntries(new URL(request.url).searchParams), resource = params.resource ?? "status";
+    // The connections page only needs the connection status, not the studio data.
+    if (resource !== "status" && !await hasAdminSession(request, "youtube")) return json({ error: "UNAUTHORIZED" }, 401);
     if (!await limitAttempt("youtube-studio-read", 90, 60)) return json({ error: "YT_QUOTA" }, 429);
     return json(resource === "status" ? await youtubeStatus(request) : { data: await readYoutubeStudio(resource, params) });
   } catch (error) { return failed(error); }
 }
 export async function POST(request: Request) {
-  if (!await hasAdminSession(request)) return json({ error: "UNAUTHORIZED" }, 401);
+  if (!await hasAdminSession(request, ["youtube", "connections"])) return json({ error: "UNAUTHORIZED" }, 401);
   if (!sameOrigin(request)) return json({ error: "INVALID" }, 403);
   try {
     const body = youtubeObject(await readJSON(request, 24000)), input = youtubeObject(body.input), action = String(body.action);
+    if (!["configure", "connect", "disconnect"].includes(action) && !await hasAdminSession(request, "youtube")) return json({ error: "UNAUTHORIZED" }, 401);
     if (!await limitAttempt("youtube-studio-write", 40, 60)) return json({ error: "YT_QUOTA" }, 429);
     if (action === "configure") { await saveYoutubeApp(input); clearPlatformCache("youtube"); return json({ ok: true }); }
     if (action === "connect") { const value = await startYoutubeOAuth(request); return Response.json({ url: value.url }, { headers: { ...privateHeaders, "Set-Cookie": value.cookie } }); }

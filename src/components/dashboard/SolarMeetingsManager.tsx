@@ -64,6 +64,13 @@ export default function SolarMeetingsManager({
   const [durationMinutes, setDurationMinutes] = useState<number>(60);
   const [customEndsAt, setCustomEndsAt] = useState("");
 
+  // Kept in state so rendering stays pure; ticks so ended items move on their own.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
   const loadMeetings = useCallback(async () => {
     setLoading(true);
     try {
@@ -101,7 +108,7 @@ export default function SolarMeetingsManager({
   }, [onExpired]);
 
   useEffect(() => {
-    loadMeetings();
+    queueMicrotask(() => void loadMeetings());
   }, [loadMeetings]);
 
   const handleAudienceChange = (nextAudience: SolarMeetingAudience) => {
@@ -413,7 +420,6 @@ export default function SolarMeetingsManager({
       </section>
 
       {(() => {
-        const now = Date.now();
         const activeMeetings = meetings.filter((m) => !isMeetingEnded(m, now));
         const endedMeetings = meetings.filter((m) => isMeetingEnded(m, now));
 

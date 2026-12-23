@@ -253,3 +253,13 @@ test('cancelled X cannot be offered or used for sign-in/linking even if old envi
   for(const action of ['oauth','link'])for(const provider of ['x','twitter']){const response=await accountRoute.POST(request('/api/account',{action,provider},{cookie:auth.ACCOUNT_ACCESS+'=verified-access'}));assert.equal(response.status,400);assert.equal((await response.json()).error,'INVALID');assert.equal(response.headers.get('set-cookie'),null);}
  }finally{if(saved===undefined)delete process.env.ZO7AL_ACCOUNT_X_ENABLED;else process.env.ZO7AL_ACCOUNT_X_ENABLED=saved;}
 });
+
+test('a profiles-only admin cannot hand out dashboard access or touch an owner',async()=>{
+ const limitedAdmin=stub("export async function hasAdminSession(_,required){return [].concat(required).includes('profiles');}export function isOwnerAccount(id){return id.startsWith('0');}");
+ const route=await import(moduleURL('src/app/api/admin/profiles/route.ts',{'@/lib/server/account-auth':authURL,'@/lib/server/account-deletion':deletionURL,'@/lib/server/admin-account':limitedAdmin,'@/lib/data/dashboard-permissions':moduleURL('src/lib/data/dashboard-permissions.ts'),'@/lib/server/site-security':security,'@/lib/server/site-db':db,'@/lib/data/minecraft-bridge':bridgeData}));
+ const target='d1234567-1234-1234-1234-123456789abc',ownerTarget='01234567-1234-1234-1234-123456789abc';
+ const post=body=>route.POST(request('/api/admin/profiles',body,{origin:'https://zo7al.test'}));
+ const response=await post({id:target,action:'permissions',permissions:['all']});assert.equal(response.status,403);
+ assert.equal((await pool.query('SELECT 1 FROM site_dashboard_permissions WHERE user_id=$1',[target])).rows.length,0);
+ for(const action of ['ban','delete'])assert.equal((await post({id:ownerTarget,action,until:null})).status,400);
+});

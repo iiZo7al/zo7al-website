@@ -17,7 +17,7 @@ export async function GET(
   }
 
   try {
-    const admin = await hasAdminSession(request);
+    const admin = await hasAdminSession(request, ["solar", "application"]);
     const user = await accountUser(request);
     if (!admin && !user) {
       return new Response(null, { status: 401, headers: privateHeaders });

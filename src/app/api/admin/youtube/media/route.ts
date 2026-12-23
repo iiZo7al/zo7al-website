@@ -17,7 +17,7 @@ function failed(error: unknown) {
   return json({ error: code }, code === "INVALID" ? 400 : code === "YT_UNAVAILABLE" ? 503 : 409);
 }
 export async function GET(request: Request) {
-  if (!await hasAdminSession(request)) return json({ error: "UNAUTHORIZED" }, 401);
+  if (!await hasAdminSession(request, "youtube")) return json({ error: "UNAUTHORIZED" }, 401);
   try {
     if (!await limitAttempt("youtube-media-read", 30, 60)) return json({ error: "YT_QUOTA" }, 429);
     const params = new URL(request.url).searchParams, videoId = youtubeVideoId(params.get("videoId")), id = youtubeId(params.get("id"));
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
   } catch (error) { return failed(error); }
 }
 export async function POST(request: Request) {
-  if (!await hasAdminSession(request)) return json({ error: "UNAUTHORIZED" }, 401);
+  if (!await hasAdminSession(request, "youtube")) return json({ error: "UNAUTHORIZED" }, 401);
   if (!sameOrigin(request)) return json({ error: "INVALID" }, 403);
   try {
     if (!await limitAttempt("youtube-media-write", 20, 60)) return json({ error: "YT_QUOTA" }, 429);

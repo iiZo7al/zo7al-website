@@ -70,6 +70,19 @@ export function hasDashboardPermission(
   return permissions.includes(required);
 }
 
+/** Permissions that open a stored request; holding any one of them is enough. */
+export function requestPermissions(kind: string, payload: unknown): DashboardPermission[] {
+  if (kind === "support") return ["support"];
+  if (kind === "event") return ["registrations"];
+  if (kind !== "application") return ["all"];
+  const { platform, subject } = (payload && typeof payload === "object" ? payload : {}) as Record<string, unknown>;
+  if (platform === "solar-leave") return ["application", "solar:leaves"];
+  if (platform === "solar-events") return ["application", "solar:events"];
+  // Same rule the Solar dashboard uses to recognise join applications.
+  if (platform === "solar" || (subject && String(subject).includes("Solar"))) return ["application", "solar:applicants", "solar:excel"];
+  return ["application"];
+}
+
 export const DASHBOARD_PERMISSION_LABELS: Record<
   DashboardPermission,
   { ar: string; en: string }
