@@ -1,23 +1,28 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
+/**
+ * Fades each page in. There is no fade out on purpose: AnimatePresence waits for every animated
+ * element inside the page before showing the next one, and the launcher's tabs (layoutId) kept it
+ * waiting, so the page stayed black for seconds.
+ */
 export default function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [firstPath] = useState(pathname);
+  const [moved, setMoved] = useState(false);
+  if (!moved && pathname !== firstPath) setMoved(true);
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={pathname}
-        initial={{ opacity: 0, filter: "blur(6px)" }}
-        animate={{ opacity: 1, filter: "blur(0px)" }}
-        exit={{ opacity: 0, filter: "blur(6px)" }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={pathname}
+      initial={moved ? { opacity: 0, filter: "blur(6px)" } : false}
+      animate={{ opacity: 1, filter: "blur(0px)" }}
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
   );
 }

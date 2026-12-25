@@ -46,6 +46,15 @@ export default function SolarClient() {
     closedAdminSubTypes?: SolarAdminSubType[];
   } | null>(null);
 
+  // Links such as /solar#divisions: the router looks for the section while the loading
+  // screen is still up and stays at the top, so go to it once the page is here.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   useEffect(() => {
     fetch("/api/solar/settings")
       .then((r) => (r.ok ? r.json() : null))

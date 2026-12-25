@@ -11,6 +11,11 @@ const WORDS = [
   { text: "Games", color: "var(--accent-secondary)" },
   { text: "Maps", color: "var(--purple)" },
   { text: "Modpacks", color: "var(--green)" },
+  { text: "Launcher", color: "var(--accent)" },
+  { text: "Client", color: "var(--accent-secondary)" },
+  { text: "Esports", color: "var(--purple)" },
+  { text: "Clan", color: "var(--green)" },
+  { text: "Solar", color: "var(--accent-secondary)" },
   { text: "Projects", color: "var(--accent)" },
 ] as const;
 const FINAL = WORDS[WORDS.length - 1];
@@ -20,6 +25,7 @@ export default function HeroHeadline() {
   const { account, canDashboard } = useAccount();
   const [input, setInput] = useState<string>(FINAL.text);
   const resetting = useRef(false);
+  const introTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const animateReset = useCallback((startingValue: string) => {
@@ -57,8 +63,9 @@ export default function HeroHeadline() {
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let timer: ReturnType<typeof setTimeout>, index = 0, length = WORDS[0].text.length, deleting = true;
-    const finish = () => { clearTimeout(timer); setFrame({ ...FINAL, complete: true }); };
+    let index = 0, length = WORDS[0].text.length, deleting = true;
+    const stop = () => { if (introTimer.current) clearTimeout(introTimer.current); introTimer.current = null; };
+    const finish = () => { stop(); setFrame({ ...FINAL, complete: true }); };
     const step = () => {
       const word = WORDS[index];
       length += deleting ? -1 : 1;
@@ -68,12 +75,12 @@ export default function HeroHeadline() {
       let delay = deleting ? 45 : 90;
       if (!deleting && length === word.text.length) { deleting = true; delay = 1050; }
       else if (deleting && length === 0) { deleting = false; index++; delay = 240; }
-      timer = setTimeout(step, delay);
+      introTimer.current = setTimeout(step, delay);
     };
     const changed = () => { if (preference.matches) finish(); };
-    timer = setTimeout(preference.matches ? finish : step, preference.matches ? 0 : 650);
+    introTimer.current = setTimeout(preference.matches ? finish : step, preference.matches ? 0 : 650);
     preference.addEventListener("change", changed);
-    return () => { clearTimeout(timer); preference.removeEventListener("change", changed); };
+    return () => { stop(); preference.removeEventListener("change", changed); };
   }, []);
 
   useEffect(() => {
@@ -91,7 +98,6 @@ export default function HeroHeadline() {
   }, []);
 
   useEffect(() => {
-    if (!frame.complete) return;
     const desktop = window.matchMedia("(min-width: 768px)");
     const cancelReset = () => {
       if (!resetting.current) return;
@@ -103,6 +109,17 @@ export default function HeroHeadline() {
       if (!desktop.matches) return;
       const target = event.target as HTMLElement | null;
       if (target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? "")) return;
+
+      // The words are still playing: a letter stops them and starts the visitor's own word.
+      if (!frame.complete) {
+        if (event.key.length !== 1 || event.key === " " || event.ctrlKey || event.metaKey || event.altKey) return;
+        event.preventDefault();
+        if (introTimer.current) clearTimeout(introTimer.current);
+        introTimer.current = null;
+        setFrame({ ...FINAL, complete: true });
+        setInput(event.key);
+        return;
+      }
 
       if (event.key === "Backspace") {
         cancelReset();
@@ -123,6 +140,9 @@ export default function HeroHeadline() {
           home: "/",
           clan: "/solar",
           solar: "/solar",
+          esports: "/solar#divisions",
+          launcher: "/launcher",
+          client: "/launcher#client",
           games: "/game",
           maps: "/fortnite",
           fortnite: "/fortnite",

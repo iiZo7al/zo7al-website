@@ -314,7 +314,6 @@ function Heading({ eyebrow, title, text, center }: { eyebrow: string; title: str
 
 function Hero({ c, locale, version }: { c: ReturnType<typeof getLauncherContent>; locale: LauncherLocale; version: string }) {
   const reduced = useReducedMotion();
-  const { detected } = useDevices();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-7, 7]), { stiffness: 120, damping: 18 });
@@ -417,7 +416,6 @@ function Hero({ c, locale, version }: { c: ReturnType<typeof getLauncherContent>
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--green, #2be37b)" }} aria-hidden="true" />
               {c.hero.version} <span dir="ltr" className="font-semibold text-[var(--text)]">{version}</span>
             </li>
-            {detected && <li>{c.devices.requirement[detected]}</li>}
             <li>
               <a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-cursor="button" className="inline-flex items-center gap-1.5 hover:text-[var(--text)]">
                 <GithubMark className="h-4 w-4" />
