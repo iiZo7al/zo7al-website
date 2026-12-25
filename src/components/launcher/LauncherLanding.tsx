@@ -2,14 +2,19 @@
 
 import Image from "next/image";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { siAndroid, siApple, siLinux } from "simple-icons";
 import {
   Activity,
   ArrowDown,
   Blocks,
   Boxes,
+  FolderInput,
+  Gauge,
+  History,
   Cog,
+  Coffee,
   Download,
   House,
   Import,
@@ -19,6 +24,8 @@ import {
   Palette,
   Puzzle,
   Shirt,
+  Sparkles,
+  UserPlus,
   Users,
   Volume2,
   VolumeX,
@@ -30,7 +37,6 @@ import FaqAccordion from "@/components/faq/FaqAccordion";
 import {
   ASSET_BASE,
   CLIENT_IMAGES,
-  FALLBACK_INSTALLER,
   HERO_VIDEO,
   REPO_URL,
   SHOWCASE_IMAGES,
@@ -38,11 +44,12 @@ import {
   getLauncherContent,
   type ClientCardKey,
   type FeatureIcon,
-  type LatestInstaller,
   type LauncherLocale,
   type ShowcaseKey,
 } from "./content";
-import { WHATS_NEW_VERSION, type WhatsNewIcon } from "./whats-new";
+import { LATEST_NOTES_VERSION, type ReleaseIcon } from "./platforms";
+import { FALLBACK_RELEASE, PLATFORMS, PLATFORM_FILES, detectPlatform, type LauncherRelease, type Platform } from "./releases";
+import type { WhatsNewIcon } from "./whats-new";
 import "./launcher.css";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -68,6 +75,15 @@ const WHATS_NEW_ICONS: Record<WhatsNewIcon, typeof Zap> = {
   look: Palette,
 };
 
+const RELEASE_ICONS: Record<ReleaseIcon, typeof Zap> = {
+  store: Sparkles,
+  friends: UserPlus,
+  versions: History,
+  move: FolderInput,
+  memory: Coffee,
+  optifine: Gauge,
+};
+
 const CLIENT_ORDER: ClientCardKey[] = ["hud", "replay", "voice", "friends", "world", "title"];
 
 function GithubMark({ className }: { className?: string }) {
@@ -78,24 +94,97 @@ function GithubMark({ className }: { className?: string }) {
   );
 }
 
-/** The installer every Download button points at. */
-const InstallerContext = createContext<LatestInstaller>(FALLBACK_INSTALLER);
+const WINDOWS_LOGO = "M0 0h11.4v11.4H0zM12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zM12.6 12.6H24V24H12.6z";
 
-function DownloadButton({ label, size = "lg" }: { label: string; size?: "lg" | "md" }) {
-  const installer = useContext(InstallerContext);
+const PLATFORM_LOGOS: Record<Platform, string> = {
+  windows: WINDOWS_LOGO,
+  android: siAndroid.path,
+  ios: siApple.path,
+  mac: siApple.path,
+  linux: siLinux.path,
+};
+
+function PlatformLogo({ platform, className }: { platform: Platform; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
+      <path d={PLATFORM_LOGOS[platform]} />
+    </svg>
+  );
+}
+
+type Devices = {
+  release: LauncherRelease;
+  copy: ReturnType<typeof getLauncherContent>["devices"];
+  /** The visitor's own device. Null when the launcher has no file for it. */
+  detected: Platform | null;
+  /** The device shown in the install section. */
+  selected: Platform;
+  select: (platform: Platform) => void;
+};
+
+const DevicesContext = createContext<Devices | null>(null);
+
+function useDevices() {
+  const devices = useContext(DevicesContext);
+  if (!devices) throw new Error("useDevices needs DevicesContext");
+  return devices;
+}
+
+const noChanges = () => () => undefined;
+
+/** Download for the visitor's device, with its logo. Unknown devices are sent to the list of all files. */
+function DownloadButton({ label }: { label: string }) {
+  const { release, copy, detected } = useDevices();
+  const url = detected && release.files[PLATFORM_FILES[detected][0]];
   return (
     <MagneticButton>
       <a
-        href={installer.url}
+        href={url || "#install"}
         data-cursor="button"
-        className={`zl-download inline-flex items-center gap-2.5 rounded-full font-semibold ${
-          size === "lg" ? "px-8 py-4 text-base" : "px-7 py-3.5 text-sm"
-        }`}
+        className="zl-download inline-flex items-center gap-2.5 rounded-full px-8 py-4 text-base font-semibold"
       >
-        <Download className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden="true" />
-        {label}
+        {detected ? <PlatformLogo platform={detected} className="h-5 w-5 shrink-0" /> : <Download className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden="true" />}
+        {detected ? copy.download[detected] : label}
       </a>
     </MagneticButton>
+  );
+}
+
+/** What the main button does not cover: the device's second file (Intel Mac, deb), and every other device. */
+function OtherDevices({ center }: { center?: boolean }) {
+  const { release, copy, detected, select } = useDevices();
+  const second = detected && PLATFORM_FILES[detected][1];
+  const secondUrl = second && release.files[second];
+  return (
+    <div className={`mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[var(--text-muted)] ${center ? "justify-center" : ""}`}>
+      {detected && second && secondUrl && (
+        <span className="inline-flex flex-wrap items-center gap-2">
+          {copy.files[PLATFORM_FILES[detected][0]]}
+          <span aria-hidden="true">·</span>
+          <a href={secondUrl} data-cursor="button" className="font-semibold text-[var(--text)] underline underline-offset-4">
+            {copy.files[second]}
+          </a>
+        </span>
+      )}
+      <span className="inline-flex items-center gap-1">
+        <span className="me-2">{copy.otherDevices}</span>
+        {PLATFORMS.filter((p) => p !== detected).map((p) => (
+          <a
+            key={p}
+            href="#install"
+            onClick={() => select(p)}
+            data-cursor="button"
+            aria-label={copy.download[p]}
+            title={copy.names[p]}
+            className="zl-device-link inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3"
+          >
+            <PlatformLogo platform={p} className="h-[18px] w-[18px]" />
+            {p === "ios" && <span className="text-xs font-semibold" dir="ltr">iOS</span>}
+            {p === "mac" && <span className="text-xs font-semibold" dir="ltr">Mac</span>}
+          </a>
+        ))}
+      </span>
+    </div>
   );
 }
 
@@ -225,6 +314,7 @@ function Heading({ eyebrow, title, text, center }: { eyebrow: string; title: str
 
 function Hero({ c, locale, version }: { c: ReturnType<typeof getLauncherContent>; locale: LauncherLocale; version: string }) {
   const reduced = useReducedMotion();
+  const { detected } = useDevices();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-7, 7]), { stiffness: 120, damping: 18 });
@@ -271,8 +361,8 @@ function Hero({ c, locale, version }: { c: ReturnType<typeof getLauncherContent>
             transition={{ duration: 0.7, delay: 0.04, ease: EASE }}
             className="zl-chip mt-6 inline-flex items-center gap-2.5 rounded-full py-1.5 pe-4 ps-1.5 text-sm font-semibold"
           >
-            <span className="zl-new-tag rounded-full px-2.5 py-1 text-xs font-bold" dir="ltr">{WHATS_NEW_VERSION}</span>
-            {c.whatsNew.pill}
+            <span className="zl-new-tag rounded-full px-2.5 py-1 text-xs font-bold" dir="ltr">{LATEST_NOTES_VERSION}</span>
+            {c.devices.release.pill}
             <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </motion.a>
 
@@ -315,6 +405,7 @@ function Hero({ c, locale, version }: { c: ReturnType<typeof getLauncherContent>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
             </GhostLink>
           </motion.div>
+          <OtherDevices />
 
           <motion.ul
             initial={{ opacity: 0 }}
@@ -326,7 +417,7 @@ function Hero({ c, locale, version }: { c: ReturnType<typeof getLauncherContent>
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--green, #2be37b)" }} aria-hidden="true" />
               {c.hero.version} <span dir="ltr" className="font-semibold text-[var(--text)]">{version}</span>
             </li>
-            <li>{c.hero.requirement}</li>
+            {detected && <li>{c.devices.requirement[detected]}</li>}
             <li>
               <a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-cursor="button" className="inline-flex items-center gap-1.5 hover:text-[var(--text)]">
                 <GithubMark className="h-4 w-4" />
@@ -354,12 +445,75 @@ function Hero({ c, locale, version }: { c: ReturnType<typeof getLauncherContent>
   );
 }
 
-/** What the current release added, led by Bedrock support. */
-function WhatsNewSection({ c }: { c: ReturnType<typeof getLauncherContent> }) {
-  const n = c.whatsNew;
+/** What 2.0.0 added: the new devices, then what came with 1.6.0 to 1.6.3. */
+function ReleaseSection({ c }: { c: ReturnType<typeof getLauncherContent> }) {
+  const { select } = useDevices();
+  const n = c.devices.release;
+  const groups: { platforms: Platform[]; text: string }[] = [
+    { platforms: ["android", "ios"], text: n.phones },
+    { platforms: ["linux", "mac"], text: n.computers },
+  ];
   return (
     <SectionShell id="new">
       <Heading eyebrow={n.eyebrow} title={n.title} text={n.text} />
+      <div className="mt-14 grid gap-4 lg:grid-cols-2">
+        {groups.map((g, i) => (
+          <Reveal key={g.platforms[0]} delay={i * 0.07}>
+            <article className="zl-card zl-card-accent flex h-full flex-col rounded-3xl p-6 sm:p-10">
+              <h3 className="flex flex-wrap items-center gap-x-6 gap-y-4 text-2xl font-semibold sm:text-3xl">
+                {g.platforms.map((p) => (
+                  <span key={p} className="inline-flex items-center gap-3">
+                    <PlatformLogo platform={p} className="h-8 w-8 shrink-0" />
+                    {c.devices.names[p]}
+                  </span>
+                ))}
+              </h3>
+              <p className="mt-5 mb-8 text-lg leading-relaxed text-[var(--text-muted)]">{g.text}</p>
+              <div className="mt-auto flex flex-wrap gap-3">
+                {g.platforms.map((p) => (
+                  <a
+                    key={p}
+                    href="#install"
+                    onClick={() => select(p)}
+                    data-cursor="button"
+                    className="inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-colors hover:bg-white/[0.06]"
+                    style={{ borderColor: "var(--border-strong)" }}
+                  >
+                    {c.devices.download[p]}
+                  </a>
+                ))}
+              </div>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {n.cards.map((card, i) => {
+          const Icon = RELEASE_ICONS[card.icon];
+          return (
+            <Reveal key={card.icon} delay={(i % 3) * 0.06}>
+              <article className="zl-card card-glow h-full rounded-3xl p-6">
+                <span className="zl-icon-badge inline-flex h-11 w-11 items-center justify-center rounded-2xl">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 text-lg font-semibold">{card.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{card.text}</p>
+              </article>
+            </Reveal>
+          );
+        })}
+      </div>
+      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-[var(--text-muted)]">{n.note}</p>
+    </SectionShell>
+  );
+}
+
+/** Bedrock support and what came with it. */
+function BedrockSection({ c }: { c: ReturnType<typeof getLauncherContent> }) {
+  const n = c.whatsNew;
+  return (
+    <SectionShell id="bedrock">
+      <Heading eyebrow="Minecraft Bedrock" title={n.title} text={n.text} />
       <Reveal className="mt-14">
         <article className="zl-card zl-card-accent rounded-3xl p-6 sm:p-10">
           <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr]">
@@ -397,7 +551,9 @@ function WhatsNewSection({ c }: { c: ReturnType<typeof getLauncherContent> }) {
           );
         })}
       </div>
-      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-[var(--text-muted)]">{n.note}</p>
+      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-[var(--text-muted)]">
+        {c.devices.bedrockWindowsOnly} {n.note}
+      </p>
     </SectionShell>
   );
 }
@@ -652,13 +808,40 @@ function Handoff({ c }: { c: ReturnType<typeof getLauncherContent> }) {
   );
 }
 
-function Install({ c, version }: { c: ReturnType<typeof getLauncherContent>; version: string }) {
-  const installer = useContext(InstallerContext);
-  const fileName = decodeURIComponent(installer.url.split("/").pop() ?? "");
+function Install({ c }: { c: ReturnType<typeof getLauncherContent> }) {
+  const { release, copy, selected, select } = useDevices();
+  const files = PLATFORM_FILES[selected].flatMap((key) => {
+    const url = release.files[key];
+    return url ? [{ key, url }] : [];
+  });
+  const [game, ...otherReqs] = c.install.reqs;
+  const reqs = [
+    { label: c.install.systemLabel, value: copy.requirement[selected] },
+    selected === "mac" || selected === "linux" ? { ...game, value: "Minecraft Java" } : game,
+    ...otherReqs,
+    { label: c.install.latestLabel, value: release.version },
+  ];
   return (
     <SectionShell id="install">
       <Heading eyebrow={c.install.eyebrow} title={c.install.title} />
-      <div className="mt-14 grid gap-5 lg:grid-cols-[1fr_1fr_1fr_1.15fr]">
+      <Reveal className="mt-12">
+        <div role="group" aria-label={copy.chooseDevice} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {PLATFORMS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              aria-pressed={p === selected}
+              onClick={() => select(p)}
+              data-cursor="button"
+              className="zl-device flex last:col-span-2 sm:last:col-span-1 min-h-[72px] items-center justify-center gap-3 rounded-2xl px-4 py-4 text-sm font-semibold sm:text-base"
+            >
+              <PlatformLogo platform={p} className="h-6 w-6 shrink-0" />
+              {copy.names[p]}
+            </button>
+          ))}
+        </div>
+      </Reveal>
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1.5fr_1fr_1fr_1.15fr]">
         {c.install.steps.map((s, i) => (
           <Reveal key={s.title} delay={i * 0.07}>
             <article className="zl-card h-full rounded-3xl p-7">
@@ -666,14 +849,23 @@ function Install({ c, version }: { c: ReturnType<typeof getLauncherContent>; ver
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-6 text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{s.text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                {s.download && selected !== "windows" ? copy.install[selected] : s.text}
+              </p>
               {s.download && (
-                <div className="mt-5">
-                  <DownloadButton label={c.cta.download} size="md" />
-                  <p className="mt-3 break-all text-xs text-[var(--text-muted)]">
-                    <bdi dir="ltr">{fileName}</bdi>
-                  </p>
-                </div>
+                <ul className="mt-5 space-y-4">
+                  {files.map(({ key, url }) => (
+                    <li key={key}>
+                      <a href={url} data-cursor="button" className="zl-download inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold">
+                        <PlatformLogo platform={selected} className="h-[18px] w-[18px] shrink-0" />
+                        {copy.files[key] ?? copy.download[selected]}
+                      </a>
+                      <p className="mt-2 break-all text-xs text-[var(--text-muted)]">
+                        <bdi dir="ltr">{decodeURIComponent(url.split("/").pop() ?? "")}</bdi>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
               )}
             </article>
           </Reveal>
@@ -682,7 +874,7 @@ function Install({ c, version }: { c: ReturnType<typeof getLauncherContent>; ver
           <article className="zl-card zl-card-accent h-full rounded-3xl p-7">
             <h3 className="text-lg font-semibold">{c.install.reqTitle}</h3>
             <dl className="mt-5 space-y-4">
-              {[...c.install.reqs, { label: c.install.latestLabel, value: version }].map((r) => (
+              {reqs.map((r) => (
                 <div key={r.label} className="flex items-baseline justify-between gap-4 border-b pb-3 last:border-0 last:pb-0" style={{ borderColor: "var(--border)" }}>
                   <dt className="text-sm text-[var(--text-muted)]">{r.label}</dt>
                   <dd className="text-end text-sm font-semibold">{r.value}</dd>
@@ -692,6 +884,7 @@ function Install({ c, version }: { c: ReturnType<typeof getLauncherContent>; ver
           </article>
         </Reveal>
       </div>
+      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-[var(--text-muted)]" aria-live="polite">{copy.limits[selected]}</p>
     </SectionShell>
   );
 }
@@ -725,6 +918,7 @@ function Faq({ c }: { c: ReturnType<typeof getLauncherContent> }) {
 }
 
 function FinalCta({ c, version }: { c: ReturnType<typeof getLauncherContent>; version: string }) {
+  const { detected } = useDevices();
   return (
     <SectionShell>
       <Reveal>
@@ -744,8 +938,10 @@ function FinalCta({ c, version }: { c: ReturnType<typeof getLauncherContent>; ve
                 {c.cta.github}
               </GhostLink>
             </div>
+            <OtherDevices center />
             <p className="mt-6 text-sm text-[var(--text-muted)]">
-              {c.hero.version} <span dir="ltr">{version}</span> · {c.hero.requirement}
+              {c.hero.version} <span dir="ltr">{version}</span>
+              {detected && <> · {c.devices.requirement[detected]}</>}
             </p>
           </div>
         </div>
@@ -757,28 +953,38 @@ function FinalCta({ c, version }: { c: ReturnType<typeof getLauncherContent>; ve
 
 export default function LauncherLanding({
   locale,
-  installer = null,
+  release = null,
+  platform,
 }: {
   locale: LauncherLocale;
-  /** Newest installer from GitHub, looked up on the server. Null uses the built-in link. */
-  installer?: LatestInstaller | null;
+  /** Newest release from GitHub, looked up on the server. Null uses the built-in links. */
+  release?: LauncherRelease | null;
+  /** The visitor's device, as the server read it from the browser's name. */
+  platform: Platform | null;
 }) {
   const c = getLauncherContent(locale);
-  const current = installer ?? FALLBACK_INSTALLER;
-  const version = current.version;
+  const current = release ?? FALLBACK_RELEASE;
+  // Asked again in the browser, because only there an iPad can be told from a Mac.
+  const detected = useSyncExternalStore(
+    noChanges,
+    () => detectPlatform(navigator.userAgent, navigator.maxTouchPoints),
+    () => platform,
+  );
+  const [chosen, setChosen] = useState<Platform | null>(null);
   return (
-    <InstallerContext.Provider value={current}>
-    <main data-accent="minecraft" className="zl-page">
-      <Hero c={c} locale={locale} version={version} />
-      <WhatsNewSection c={c} />
-      <Features c={c} />
-      <Showcase c={c} />
-      <Client c={c} />
-      <Handoff c={c} />
-      <Install c={c} version={version} />
-      <Faq c={c} />
-      <FinalCta c={c} version={version} />
-    </main>
-    </InstallerContext.Provider>
+    <DevicesContext.Provider value={{ release: current, copy: c.devices, detected, selected: chosen ?? detected ?? "windows", select: setChosen }}>
+      <main data-accent="minecraft" className="zl-page">
+        <Hero c={c} locale={locale} version={current.version} />
+        <ReleaseSection c={c} />
+        <BedrockSection c={c} />
+        <Features c={c} />
+        <Showcase c={c} />
+        <Client c={c} />
+        <Handoff c={c} />
+        <Install c={c} />
+        <Faq c={c} />
+        <FinalCta c={c} version={current.version} />
+      </main>
+    </DevicesContext.Provider>
   );
 }

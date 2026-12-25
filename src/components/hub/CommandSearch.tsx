@@ -6,6 +6,7 @@ import DetailsDialog from "@/components/ui/DetailsDialog";
 import SearchIcon from "@/components/ui/SearchIcon";
 import SearchResultIcon from './SearchResultIcon';
 import { getLauncherContent, SHOWCASE_ORDER } from "@/components/launcher/content";
+import { PLATFORMS } from "@/components/launcher/releases";
 import { solarCopy } from "@/lib/data/solar-copy";
 import { getSolarFaq } from "@/lib/data/solar-faq";
 type Entry={title:string;href:string;keywords?:string;category?:string};
@@ -45,8 +46,11 @@ export default function CommandSearch() {
     // Zo7al Launcher & Zo7al Client
     {title:"Zo7al Launcher",href:"/launcher",keywords:`launcher minecraft java zo7al ${lc.hero.tagline} ${lc.meta.description} ${lc.highlights.join(" ")}`,category:nav("launcher")},
     {title:"Zo7al Client",href:"/launcher#client",keywords:`client mods zo7al ${lc.client.title} ${lc.client.text} ${lc.client.categories.join(" ")}`,category:"Zo7al Client"},
-    {title:lc.whatsNew.bedrock.title,href:"/launcher#new",keywords:`launcher bedrock بيدروك ${lc.whatsNew.eyebrow} ${lc.whatsNew.bedrock.text} ${lc.whatsNew.bedrock.groups.map(g=>g.title+" "+g.text).join(" ")}`,category:"Zo7al Launcher"},
-    ...lc.whatsNew.cards.map(card=>({title:card.title,href:"/launcher#new",keywords:`launcher ${card.text}`,category:"Zo7al Launcher"})),
+    {title:lc.devices.release.title,href:"/launcher#new",keywords:`launcher 2.0 ${lc.devices.release.eyebrow} ${lc.devices.release.text}`,category:"Zo7al Launcher"},
+    ...lc.devices.release.cards.map(card=>({title:card.title,href:"/launcher#new",keywords:`launcher ${card.text}`,category:"Zo7al Launcher"})),
+    ...PLATFORMS.map(p=>({title:`Zo7al Launcher — ${lc.devices.names[p]}`,href:"/launcher#install",keywords:`download install ${p} ${lc.devices.download[p]} ${lc.devices.requirement[p]}`,category:"Zo7al Launcher"})),
+    {title:lc.whatsNew.bedrock.title,href:"/launcher#bedrock",keywords:`launcher bedrock بيدروك ${lc.whatsNew.bedrock.text} ${lc.whatsNew.bedrock.groups.map(g=>g.title+" "+g.text).join(" ")}`,category:"Zo7al Launcher"},
+    ...lc.whatsNew.cards.map(card=>({title:card.title,href:"/launcher#bedrock",keywords:`launcher ${card.text}`,category:"Zo7al Launcher"})),
     {title:lc.features.title,href:"/launcher#features",keywords:`${lc.features.eyebrow} ${lc.features.text}`,category:"Zo7al Launcher"},
     ...lc.features.items.map(item=>({title:item.title,href:"/launcher#features",keywords:`launcher ${item.text}`,category:"Zo7al Launcher"})),
     {title:lc.showcase.title,href:"/launcher#tour",keywords:`tour screenshots ${lc.showcase.text}`,category:"Zo7al Launcher"},

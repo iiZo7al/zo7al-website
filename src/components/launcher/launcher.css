@@ -210,3 +210,28 @@
   color: var(--zl-orange);
   opacity: 1;
 }
+
+/* Device logos: the picker in the install section, and the small links under Download. */
+.zl-device {
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.16));
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-muted);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.zl-device:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+.zl-device[aria-pressed="true"] {
+  color: #07080b;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.zl-device-link {
+  color: var(--text-muted);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.zl-device-link:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+}

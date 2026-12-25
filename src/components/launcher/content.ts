@@ -1,39 +1,20 @@
 /**
  * Zo7al Launcher page copy (Arabic + English).
- * Every claim here comes from the launcher's README and release notes (1.5.0) or from
+ * Every claim here comes from the launcher's README and release notes or from
  * real screenshots of the launcher and Zo7al Client. Keep it that way:
  * no invented numbers (downloads, users, ratings).
  * Locales other than "ar" fall back to English.
  */
 
-export const LAUNCHER_VERSION = "1.5.0";
-/** Fallback when the latest installer can't be looked up: the releases page. */
-export const DOWNLOAD_URL = "https://github.com/iiZo7al/zo7al-launcher/releases/latest";
-/** GitHub API for the newest release; the page picks its Windows installer (.exe). */
+import { PLATFORM_COPY, type PlatformCopy } from "./platforms";
+import { WHATS_NEW, type WhatsNew } from "./whats-new";
+
+/** GitHub API for the newest release; the page picks each device's file from it. */
 export const RELEASES_API = "https://api.github.com/repos/iiZo7al/zo7al-launcher/releases/latest";
 export const REPO_URL = "https://github.com/iiZo7al/zo7al-launcher";
 export const ASSET_BASE = "/assets/launcher";
 
 export type LauncherLocale = "ar" | "en" | "de" | "es" | "fr" | "ja" | "ko" | "pt" | "tr" | "zh";
-
-/** The newest installer, as read from GitHub. */
-export type LatestInstaller = { url: string; version: string };
-
-/** Direct link to the 1.5.0 installer (checked Dec 23, 2026). Used when GitHub can't be asked for a newer one. */
-export const FALLBACK_INSTALLER: LatestInstaller = {
-  url: "https://github.com/iiZo7al/zo7al-launcher/releases/download/v1.5.0/Zo7al-Launcher-Setup-1.5.0.exe",
-  version: LAUNCHER_VERSION,
-};
-
-type ReleaseJson = { tag_name?: string; assets?: { name?: string; browser_download_url?: string }[] };
-
-/** Picks the Windows setup .exe from a GitHub release (prefers "*-setup.exe"). */
-export function pickInstaller(release: ReleaseJson): LatestInstaller | null {
-  const assets = (release.assets ?? []).filter((a) => a.name && a.browser_download_url && /\.exe$/i.test(a.name));
-  const asset = assets.find((a) => /setup\.exe$/i.test(a.name!)) ?? assets[0];
-  if (!asset?.browser_download_url?.startsWith("https://github.com/")) return null;
-  return { url: asset.browser_download_url, version: (release.tag_name ?? LAUNCHER_VERSION).replace(/^v/i, "") };
-}
 
 export type ShowcaseKey =
   | "home"
@@ -67,7 +48,6 @@ export type Copy = {
     download: string;
     tour: string;
     version: string;
-    requirement: string;
     imageAlt: string;
     videoLabel: string;
     soundOn: string;
@@ -97,6 +77,8 @@ export type Copy = {
     title: string;
     steps: { title: string; text: string; download?: boolean }[];
     reqTitle: string;
+    systemLabel: string;
+    /** The game comes first: Mac and Linux only run the Java edition. */
     reqs: { label: string; value: string }[];
     latestLabel: string;
   };
@@ -119,7 +101,6 @@ const ar: Copy = {
     download: "حمّل اللانشر",
     tour: "جولة في اللانشر",
     version: "الإصدار",
-    requirement: "Windows 10 أو أحدث",
     imageAlt: "الصفحة الرئيسية في Zo7al Launcher وفيها شخصية اللاعب على المكتب",
     videoLabel: "إعلان Zo7al Launcher و Zo7al Client",
     soundOn: "شغّل الصوت",
@@ -189,8 +170,8 @@ const ar: Copy = {
       { title: "اختر واضغط تشغيل", text: "اختر الإصدار، والجافا واللودر يتثبتون لك تلقائياً." },
     ],
     reqTitle: "المتطلبات",
+    systemLabel: "النظام",
     reqs: [
-      { label: "النظام", value: "Windows 10 أو أحدث" },
       { label: "اللعبة", value: "Minecraft Java أو Bedrock" },
       { label: "الجافا", value: "يتثبت تلقائياً" },
     ],
@@ -204,7 +185,7 @@ const ar: Copy = {
       { q: "أي لودرات يدعم؟", a: "Fabric وQuilt وForge وNeoForge، وتثبيت كل واحد بضغطة." },
       { q: "أقدر أنقل نسخي من لانشر ثاني؟", a: "إيه، يدوّر بنفسه في Modrinth App وPrism وCurseForge وATLauncher وغيرها، وينسخ نسخك بمودها وعوالمها." },
       { q: "كيف ألعب مع صديقي؟", a: "برمز دعوة من اللانشر، وتدخلون نفس العالم بدون فتح منافذ." },
-      { q: "هل يشتغل على Mac أو Linux؟", a: "حالياً يشتغل على Windows 10 أو أحدث فقط." },
+      { q: "على أي أجهزة يشتغل؟", a: "اللانشر وZo7al Client صاروا على ويندوز ولينكس وماك وأندرويد وآيفون وآيباد. Bedrock مع الكلاينت على ويندوز بس. الجوال يفتح لعبتك المثبتة، ولينكس والماك غير مدعومين." },
       { q: "هل هو منتج رسمي من ماينكرافت؟", a: "لا، Zo7al Launcher مشروع مستقل وما له علاقة بـ Mojang أو Microsoft." },
     ],
   },
@@ -231,7 +212,6 @@ const en: Copy = {
     download: "Download the launcher",
     tour: "Take the tour",
     version: "Version",
-    requirement: "Windows 10 or newer",
     imageAlt: "Zo7al Launcher home screen with the player's character at a desk",
     videoLabel: "Zo7al Launcher and Zo7al Client trailer",
     soundOn: "Turn sound on",
@@ -301,8 +281,8 @@ const en: Copy = {
       { title: "Pick and play", text: "Choose a version. Java and the loader are installed for you." },
     ],
     reqTitle: "Requirements",
+    systemLabel: "System",
     reqs: [
-      { label: "System", value: "Windows 10 or newer" },
       { label: "Game", value: "Minecraft Java or Bedrock" },
       { label: "Java", value: "Installed for you" },
     ],
@@ -316,7 +296,7 @@ const en: Copy = {
       { q: "Which loaders does it support?", a: "Fabric, Quilt, Forge and NeoForge, each in one click." },
       { q: "Can I bring my instances from another launcher?", a: "Yes. It searches Modrinth App, Prism, CurseForge, ATLauncher and more, and copies your instances with their mods and worlds." },
       { q: "How do I play with a friend?", a: "Share an invite code from the launcher and join the same world, without opening ports." },
-      { q: "Does it run on Mac or Linux?", a: "Right now it runs on Windows 10 or newer only." },
+      { q: "Which devices does it run on?", a: "The launcher and Zo7al Client now run on Windows, Linux, Mac, Android, iPhone and iPad. Bedrock with the client is for Windows only. Phones open the game you installed, and Linux and Mac aren't supported." },
       { q: "Is this an official Minecraft product?", a: "No. Zo7al Launcher is an independent project, not associated with Mojang or Microsoft." },
     ],
   },
@@ -330,7 +310,6 @@ const en: Copy = {
 };
 
 import { EXTRA_LAUNCHER_CONTENT } from "./content-locales";
-import { WHATS_NEW, type WhatsNew } from "./whats-new";
 
 const CONTENT: Record<LauncherLocale, Copy> = { ar, en, ...EXTRA_LAUNCHER_CONTENT };
 
@@ -339,10 +318,10 @@ export function toLauncherLocale(locale: string): LauncherLocale {
 }
 
 /** Page copy with the current release's section, and its questions first in the FAQ. */
-export function getLauncherContent(locale: string): Copy & { whatsNew: WhatsNew } {
+export function getLauncherContent(locale: string): Copy & { whatsNew: WhatsNew; devices: PlatformCopy } {
   const key = toLauncherLocale(locale);
   const copy = CONTENT[key], whatsNew = WHATS_NEW[key];
-  return { ...copy, whatsNew, faq: { ...copy.faq, items: [...whatsNew.faq, ...copy.faq.items] } };
+  return { ...copy, whatsNew, devices: PLATFORM_COPY[key], faq: { ...copy.faq, items: [...whatsNew.faq, ...copy.faq.items] } };
 }
 
 export const SHOWCASE_ORDER: ShowcaseKey[] = ["home", "discover", "library", "versions", "skins", "editor", "stats", "settings"];

@@ -1,19 +1,14 @@
 import type { LauncherLocale } from "./content";
 
 /**
- * "New in 1.5.0" section of the launcher page.
+ * Bedrock section of the launcher page.
  * Every claim comes from the v1.5.0 release notes, including the limits in `note`:
  * https://github.com/iiZo7al/zo7al-launcher/releases/tag/v1.5.0
  */
 
-export const WHATS_NEW_VERSION = "1.5.0";
-
 export type WhatsNewIcon = "addons" | "rust" | "modpacks" | "import" | "discord" | "look";
 
 export type WhatsNew = {
-  /** Link at the top of the page that jumps to the section. */
-  pill: string;
-  eyebrow: string;
   title: string;
   text: string;
   bedrock: { title: string; text: string; groups: { title: string; text: string }[] };
@@ -25,8 +20,6 @@ export type WhatsNew = {
 
 export const WHATS_NEW: Record<LauncherLocale, WhatsNew> = {
   ar: {
-    pill: "يدعم Minecraft Bedrock الحين",
-    eyebrow: "الجديد في 1.5.0",
     title: "Bedrock وصل للانشر",
     text: "Java وBedrock من نفس اللانشر، ومعهم Minecraft Rust (Horizon).",
     bedrock: {
@@ -51,13 +44,11 @@ export const WHATS_NEW: Record<LauncherLocale, WhatsNew> = {
     ],
     note: "كلاينت Bedrock جديد: ممكن تتوقف بعض الميزات بعد تحديث اللعبة لين ينزل تحديث للكلاينت، وبعض السيرفرات ممكن تمنع الكلاينتات المعدلة.",
     faq: [
-      { q: "هل يدعم Minecraft Bedrock؟", a: "إيه، من الإصدار 1.5.0 تشغّل Bedrock من اللانشر مع Zo7al Client، وتثبت الإضافات من CurseForge بضغطة." },
+      { q: "هل يدعم Minecraft Bedrock؟", a: "إيه، من الإصدار 1.5.0 تشغّل Bedrock من اللانشر مع Zo7al Client، وتثبت الإضافات من CurseForge بضغطة. Bedrock مع الكلاينت على ويندوز بس. الجوال يفتح لعبتك المثبتة، ولينكس والماك غير مدعومين." },
       { q: "وش هو Minecraft Rust (Horizon)؟", a: "نسخة Horizon لها بطاقة خاصة في الكلاينت، واللانشر يثبتها لك مع مودات وشيدرات وحزم. الريبلاي والفويس والأصدقاء غير متوفرة فيها." },
     ],
   },
   en: {
-    pill: "Now supports Minecraft Bedrock",
-    eyebrow: "New in 1.5.0",
     title: "Bedrock is here",
     text: "Java and Bedrock from the same launcher, plus Minecraft Rust (Horizon).",
     bedrock: {
@@ -82,13 +73,11 @@ export const WHATS_NEW: Record<LauncherLocale, WhatsNew> = {
     ],
     note: "The Bedrock client is new: some features may stop working after a game update until the client is updated, and some servers may block modified clients.",
     faq: [
-      { q: "Does it support Minecraft Bedrock?", a: "Yes. Since 1.5.0 you can start Bedrock from the launcher with Zo7al Client, and install CurseForge add-ons in one click." },
+      { q: "Does it support Minecraft Bedrock?", a: "Yes. Since 1.5.0 you can start Bedrock from the launcher with Zo7al Client, and install CurseForge add-ons in one click. Bedrock with the client is for Windows only. Phones open the game you installed, and Linux and Mac aren't supported." },
       { q: "What is Minecraft Rust (Horizon)?", a: "Horizon has its own card in the client, and the launcher installs it for you with mods, shaders and packs. Replay, voice chat and friends aren't available in it." },
     ],
   },
   de: {
-    pill: "Jetzt mit Minecraft Bedrock",
-    eyebrow: "Neu in 1.5.0",
     title: "Bedrock ist da",
     text: "Java und Bedrock im selben Launcher, dazu Minecraft Rust (Horizon).",
     bedrock: {
@@ -113,13 +102,11 @@ export const WHATS_NEW: Record<LauncherLocale, WhatsNew> = {
     ],
     note: "Der Bedrock-Client ist neu: Nach einem Spiel-Update können einzelne Funktionen bis zum nächsten Client-Update ausfallen, und manche Server blockieren möglicherweise modifizierte Clients.",
     faq: [
-      { q: "Wird Minecraft Bedrock unterstützt?", a: "Ja. Seit 1.5.0 startest du Bedrock mit Zo7al Client aus dem Launcher und installierst CurseForge-Add-ons mit einem Klick." },
+      { q: "Wird Minecraft Bedrock unterstützt?", a: "Ja. Seit 1.5.0 startest du Bedrock mit Zo7al Client aus dem Launcher und installierst CurseForge-Add-ons mit einem Klick. Bedrock mit dem Client gibt es nur unter Windows. Handys öffnen dein installiertes Spiel, Linux und Mac werden nicht unterstützt." },
       { q: "Was ist Minecraft Rust (Horizon)?", a: "Horizon hat eine eigene Karte im Client und wird vom Launcher samt Mods, Shadern und Paketen installiert. Replay, Voice-Chat und Freunde gibt es dort nicht." },
     ],
   },
   es: {
-    pill: "Ahora compatible con Minecraft Bedrock",
-    eyebrow: "Novedades de la 1.5.0",
     title: "Bedrock ya está aquí",
     text: "Java y Bedrock desde el mismo launcher, además de Minecraft Rust (Horizon).",
     bedrock: {
@@ -144,13 +131,11 @@ export const WHATS_NEW: Record<LauncherLocale, WhatsNew> = {
     ],
     note: "El cliente de Bedrock es nuevo: algunas funciones pueden fallar tras una actualización del juego hasta que se actualice el cliente, y algunos servidores pueden bloquear clientes modificados.",
     faq: [
-      { q: "¿Es compatible con Minecraft Bedrock?", a: "Sí. Desde la 1.5.0 puedes iniciar Bedrock desde el launcher con Zo7al Client e instalar add-ons de CurseForge en un clic." },
+      { q: "¿Es compatible con Minecraft Bedrock?", a: "Sí. Desde la 1.5.0 puedes iniciar Bedrock desde el launcher con Zo7al Client e instalar add-ons de CurseForge en un clic. Bedrock con el cliente es solo para Windows. En el móvil se abre el juego que instalaste; Linux y Mac no son compatibles." },
       { q: "¿Qué es Minecraft Rust (Horizon)?", a: "Horizon tiene su propia tarjeta en el cliente y el launcher lo instala con mods, shaders y paquetes. No incluye repeticiones, chat de voz ni amigos." },
     ],
   },
   fr: {
-    pill: "Minecraft Bedrock est pris en charge",
-    eyebrow: "Nouveautés de la 1.5.0",
     title: "Bedrock est arrivé",
     text: "Java et Bedrock dans le même launcher, avec en plus Minecraft Rust (Horizon).",
     bedrock: {
@@ -175,13 +160,11 @@ export const WHATS_NEW: Record<LauncherLocale, WhatsNew> = {
     ],
     note: "Le client Bedrock est récent : certaines fonctions peuvent cesser de marcher après une mise à jour du jeu, le temps que le client soit mis à jour, et certains serveurs peuvent bloquer les clients modifiés.",
     faq: [
-      { q: "Minecraft Bedrock est-il pris en charge ?", a: "Oui. Depuis la 1.5.0, lancez Bedrock depuis le launcher avec Zo7al Client et installez des add-ons CurseForge en un clic." },
+      { q: "Minecraft Bedrock est-il pris en charge ?", a: "Oui. Depuis la 1.5.0, lancez Bedrock depuis le launcher avec Zo7al Client et installez des add-ons CurseForge en un clic. Bedrock avec le client est réservé à Windows. Sur téléphone, c'est votre jeu installé qui s'ouvre ; Linux et Mac ne sont pas pris en charge." },
       { q: "Qu'est-ce que Minecraft Rust (Horizon) ?", a: "Horizon a sa propre carte dans le client et le launcher l'installe avec mods, shaders et packs. Replay, chat vocal et amis n'y sont pas disponibles." },
     ],
   },
   pt: {
-    pill: "Agora com suporte a Minecraft Bedrock",
-    eyebrow: "Novidades da 1.5.0",
     title: "O Bedrock chegou",
     text: "Java e Bedrock no mesmo launcher, além do Minecraft Rust (Horizon).",
     bedrock: {
@@ -206,13 +189,11 @@ export const WHATS_NEW: Record<LauncherLocale, WhatsNew> = {
     ],
     note: "O cliente de Bedrock é novo: alguns recursos podem parar após uma atualização do jogo até o cliente ser atualizado, e alguns servidores podem bloquear clientes modificados.",
     faq: [
-      { q: "Tem suporte ao Minecraft Bedrock?", a: "Sim. Desde a 1.5.0 você inicia o Bedrock pelo launcher com o Zo7al Client e instala add-ons do CurseForge em um clique." },
+      { q: "Tem suporte ao Minecraft Bedrock?", a: "Sim. Desde a 1.5.0 você inicia o Bedrock pelo launcher com o Zo7al Client e instala add-ons do CurseForge em um clique. Bedrock com o cliente é só no Windows. No celular abre o jogo que você instalou; Linux e Mac não são compatíveis." },
       { q: "O que é o Minecraft Rust (Horizon)?", a: "O Horizon tem seu próprio cartão no cliente e o launcher o instala com mods, shaders e pacotes. Replay, chat de voz e amigos não estão disponíveis nele." },
     ],
   },
   tr: {
-    pill: "Artık Minecraft Bedrock destekleniyor",
-    eyebrow: "1.5.0 ile gelenler",
     title: "Bedrock geldi",
     text: "Java ve Bedrock aynı launcher'da, üstelik Minecraft Rust (Horizon) ile birlikte.",
     bedrock: {
@@ -237,13 +218,11 @@ export const WHATS_NEW: Record<LauncherLocale, WhatsNew> = {
     ],
     note: "Bedrock client'ı yeni: oyun güncellemelerinden sonra bazı özellikler client güncellenene kadar çalışmayabilir ve bazı sunucular değiştirilmiş client'ları engelleyebilir.",
     faq: [
-      { q: "Minecraft Bedrock destekleniyor mu?", a: "Evet. 1.5.0'dan itibaren Bedrock'u Zo7al Client ile launcher'dan başlatabilir, CurseForge eklentilerini tek tıkla kurabilirsin." },
+      { q: "Minecraft Bedrock destekleniyor mu?", a: "Evet. 1.5.0'dan itibaren Bedrock'u Zo7al Client ile launcher'dan başlatabilir, CurseForge eklentilerini tek tıkla kurabilirsin. Client ile Bedrock yalnızca Windows'ta. Telefonlar kurduğun oyunu açar; Linux ve Mac desteklenmiyor." },
       { q: "Minecraft Rust (Horizon) nedir?", a: "Horizon'un client'ta kendi kartı var; launcher onu mod, shader ve paketlerle kurar. Replay, sesli sohbet ve arkadaşlar bu sürümde yok." },
     ],
   },
   ja: {
-    pill: "Minecraft Bedrockに対応しました",
-    eyebrow: "1.5.0の新機能",
     title: "Bedrockが登場",
     text: "JavaもBedrockも同じランチャーから。Minecraft Rust（Horizon）にも対応。",
     bedrock: {
@@ -268,13 +247,11 @@ export const WHATS_NEW: Record<LauncherLocale, WhatsNew> = {
     ],
     note: "Bedrockクライアントは新しい機能です。ゲームの更新後、クライアントが更新されるまで一部の機能が使えない場合があります。また、改造クライアントを禁止しているサーバーもあります。",
     faq: [
-      { q: "Minecraft Bedrockに対応していますか？", a: "はい。1.5.0からZo7al Client付きでBedrockをランチャーから起動でき、CurseForgeのアドオンもワンクリックで導入できます。" },
+      { q: "Minecraft Bedrockに対応していますか？", a: "はい。1.5.0からZo7al Client付きでBedrockをランチャーから起動でき、CurseForgeのアドオンもワンクリックで導入できます。クライアント付きのBedrockはWindows専用です。スマホではインストール済みのゲームが開き、LinuxとMacは非対応です。" },
       { q: "Minecraft Rust（Horizon）とは？", a: "Horizonはクライアントに専用カードがあり、ランチャーがMOD、シェーダー、パックとともに導入します。リプレイ、ボイスチャット、フレンド機能は利用できません。" },
     ],
   },
   ko: {
-    pill: "이제 Minecraft Bedrock 지원",
-    eyebrow: "1.5.0 새 기능",
     title: "Bedrock이 도착했습니다",
     text: "Java와 Bedrock을 하나의 런처에서, Minecraft Rust(Horizon)까지.",
     bedrock: {
@@ -299,13 +276,11 @@ export const WHATS_NEW: Record<LauncherLocale, WhatsNew> = {
     ],
     note: "Bedrock 클라이언트는 새로운 기능입니다. 게임 업데이트 후 클라이언트가 업데이트될 때까지 일부 기능이 작동하지 않을 수 있으며, 일부 서버는 수정된 클라이언트를 차단할 수 있습니다.",
     faq: [
-      { q: "Minecraft Bedrock을 지원하나요?", a: "네. 1.5.0부터 런처에서 Zo7al Client와 함께 Bedrock을 실행하고 CurseForge 애드온을 클릭 한 번으로 설치할 수 있습니다." },
+      { q: "Minecraft Bedrock을 지원하나요?", a: "네. 1.5.0부터 런처에서 Zo7al Client와 함께 Bedrock을 실행하고 CurseForge 애드온을 클릭 한 번으로 설치할 수 있습니다. 클라이언트가 포함된 Bedrock은 Windows 전용입니다. 휴대폰에서는 설치된 게임이 열리고, Linux와 Mac은 지원하지 않습니다." },
       { q: "Minecraft Rust(Horizon)란 무엇인가요?", a: "Horizon은 클라이언트에 전용 카드가 있으며 런처가 모드, 셰이더, 팩과 함께 설치합니다. 리플레이, 음성 채팅, 친구 기능은 제공되지 않습니다." },
     ],
   },
   zh: {
-    pill: "现已支持 Minecraft 基岩版",
-    eyebrow: "1.5.0 新功能",
     title: "基岩版来了",
     text: "Java 版与基岩版同在一个启动器，还有 Minecraft Rust（Horizon）。",
     bedrock: {
@@ -330,7 +305,7 @@ export const WHATS_NEW: Record<LauncherLocale, WhatsNew> = {
     ],
     note: "基岩版客户端刚刚推出：游戏更新后，部分功能可能需要等客户端更新才能恢复，部分服务器也可能禁止修改版客户端。",
     faq: [
-      { q: "支持 Minecraft 基岩版吗？", a: "支持。从 1.5.0 起，你可以在启动器中通过 Zo7al Client 启动基岩版，并一键安装 CurseForge 附加包。" },
+      { q: "支持 Minecraft 基岩版吗？", a: "支持。从 1.5.0 起，你可以在启动器中通过 Zo7al Client 启动基岩版，并一键安装 CurseForge 附加包。带客户端的基岩版仅限 Windows。手机会打开你已安装的游戏，Linux 和 Mac 不支持。" },
       { q: "什么是 Minecraft Rust（Horizon）？", a: "Horizon 在客户端中有独立卡片，启动器会为你安装它以及模组、光影和资源包。它不支持回放、语音聊天和好友功能。" },
     ],
   },
