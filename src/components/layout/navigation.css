@@ -97,4 +97,7 @@
 
 @media(max-width:1279px){.site-navigation-mobile-tools .navigation-mobile-trigger,.site-navigation-mobile-tools .navigation-mobile-trigger:hover,.navigation-mobile .navigation-disclosure,.navigation-mobile .navigation-disclosure:hover{background:transparent;border:0;color:var(--text-muted);box-shadow:none}.navigation-menu-compact .navigation-link-icon{background:transparent;border:0;color:var(--text-muted)}}
 /* Small laptops: labels alone, so the longest languages still fit beside the sign-in button. */
-@media(min-width:1280px) and (max-width:1365px) { .site-navigation-item>a>:is(svg,img,i) { display:none; } }
+@media(min-width:1280px) and (max-width:1365px) { .site-navigation-item>a>:is(svg,img,i) { display:none; } .site-navigation-item .navigation-disclosure { width:18px; margin-inline-end:0; } }
+/* Arabic names are short enough to keep their icons here. */
+@media(min-width:1366px) and (max-width:1499px) { html:not([lang=ar]) .site-navigation-item>a>:is(svg,img,i) { display:none; } }
+@media(min-width:1500px) { .site-navigation-bar { width:min(1440px,96vw); } }

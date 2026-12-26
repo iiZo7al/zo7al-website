@@ -16,6 +16,7 @@ export const NAV_LINKS = [
   { key: "home", label: "Home", href: "/", icon: "home" },
   { key: "solar", label: "Solar", href: "/solar", icon: "trophy" },
   { key: "launcher", label: "Launcher", href: "/launcher", icon: "box" },
+  { key: "code", label: "Code", href: "/code", icon: "box" },
   { key: "minecraft", label: "Minecraft", href: "/minecraft", icon: "cube" },
   { key: "modpacks", label: "Modpacks", href: "/modpacks", icon: "package" },
   { key: "fortnite", label: "Fortnite", href: "/fortnite", icon: "map" },

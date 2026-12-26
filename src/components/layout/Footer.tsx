@@ -7,7 +7,7 @@ import SolidIcon from "@/components/ui/SolidIcon";
 import { getSyncedSocials, getSyncedGamesSocials } from "@/lib/sync/socials";
 import BrandName from "./BrandName";
 
-const FOOTER_ICONS = { home: "home", minecraft: "cube", modpacks: "box", fortnite: "map", solar: "trophy", launcher: "box", socials: "share", support: "headset", store: "shopping-bag" } as const;
+const FOOTER_ICONS = { home: "home", minecraft: "cube", modpacks: "box", fortnite: "map", solar: "trophy", launcher: "box", code: "box", socials: "share", support: "headset", store: "shopping-bag" } as const;
 
 export default async function Footer() {
   const [t, { items: socials }, { items: gamesSocials }] = await Promise.all([
@@ -69,19 +69,15 @@ export default async function Footer() {
                     <Image src="/assets/site/solar-clan-logo.png" width={15} height={15} alt="" className="inline-block object-contain shrink-0" />
                   ) : l.key === "launcher" ? (
                     <Image src="/assets/site/launcher-nav-icon.png" width={15} height={15} alt="" className="inline-block object-contain shrink-0" />
+                  ) : l.key === "code" ? (
+                    <Image src="/assets/site/zo7al-code-app.png" width={15} height={15} alt="" className="inline-block object-contain shrink-0" />
                   ) : (
                     <SolidIcon name={FOOTER_ICONS[l.key]} size={15} className="shrink-0" />
                   )}
-                  {t(`nav.${l.key}`)}
+                  {l.key === "code" ? "Zo7al Code" : t(`nav.${l.key}`)}
                 </Link>
               </li>
             ))}
-            <li>
-              <Link href="/code" data-cursor="link" className="flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[var(--text)] transition-colors">
-                <Image src="/assets/site/zo7al-code-app.png" width={15} height={15} alt="" className="inline-block rounded-[4px] object-contain shrink-0" />
-                Zo7al Code
-              </Link>
-            </li>
           </ul>
 
         </div>

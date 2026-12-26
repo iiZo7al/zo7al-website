@@ -21,7 +21,7 @@ import NavigationMenu, { hasSubmenu, type MenuKey } from "./NavigationMenu";
 import "./navigation.css";
 
 const TOP_LINKS = NAV_LINKS.filter(link => link.key !== "modpacks");
-const ICONS = { home: "home", minecraft: "cube", fortnite: "map", solar: "trophy", launcher: "box", socials: "share", support: "headset", modpacks: "box" } as const;
+const ICONS = { home: "home", minecraft: "cube", fortnite: "map", solar: "trophy", launcher: "box", code: "box", socials: "share", support: "headset", modpacks: "box" } as const;
 const FOCUSABLE = 'a[href], button:not([disabled])';
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -35,7 +35,7 @@ function MenuSurface({ children, mobile = false }: { children: ReactNode; mobile
 }
 
 function activeSection(key: string, href: string, pathname: string) {
-  return pathname === href || (key === "launcher" && pathname === "/code") || (key === "minecraft" && pathname === "/modpacks") || (key === "support" && pathname === "/requests");
+  return pathname === href || (key === "minecraft" && pathname === "/modpacks") || (key === "support" && pathname === "/requests");
 }
 
 export default function Navbar() {
@@ -156,6 +156,8 @@ export default function Navbar() {
                     <Image src="/assets/site/solar-clan-logo.png" width={16} height={16} alt="" className="inline-block object-contain" />
                   ) : link.key === "launcher" ? (
                     <Image src="/assets/site/launcher-nav-icon.png" width={16} height={16} alt="" className="inline-block object-contain" />
+                  ) : link.key === "code" ? (
+                    <Image src="/assets/site/zo7al-code-mark.png" width={16} height={16} alt="" className="inline-block object-contain" />
                   ) : (
                     <SolidIcon name={ICONS[link.key]} size={14}/>
                   )}<span>{nav(link.key)}</span>
@@ -188,6 +190,8 @@ export default function Navbar() {
                     <Image src="/assets/site/solar-clan-logo.png" width={18} height={18} alt="" className="inline-block object-contain" />
                   ) : link.key === "launcher" ? (
                     <Image src="/assets/site/launcher-nav-icon.png" width={18} height={18} alt="" className="inline-block object-contain" />
+                  ) : link.key === "code" ? (
+                    <Image src="/assets/site/zo7al-code-mark.png" width={18} height={18} alt="" className="inline-block object-contain" />
                   ) : (
                     <SolidIcon name={ICONS[link.key]} size={18}/>
                   )}
