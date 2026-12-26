@@ -1,4 +1,4 @@
-export type SearchResultIcon = 'home' | 'solar' | 'launcher' | 'client' | 'minecraft' | 'modpacks' | 'fortnite' | 'socials' | 'support' | 'store' | 'game' | 'news' | 'events' | 'player' | 'orders' | 'applications' | 'gallery' | 'faq' | 'errors' | 'modrinth' | 'curseforge' | 'account' | 'security' | 'subscriptions' | 'link';
+export type SearchResultIcon = 'home' | 'solar' | 'launcher' | 'code' | 'client' | 'minecraft' | 'modpacks' | 'fortnite' | 'socials' | 'support' | 'store' | 'game' | 'news' | 'events' | 'player' | 'orders' | 'applications' | 'gallery' | 'faq' | 'errors' | 'modrinth' | 'curseforge' | 'account' | 'security' | 'subscriptions' | 'link';
 
 export function searchResultIcon(entry: { href: string; category?: string }): SearchResultIcon {
   let url: URL;
@@ -20,6 +20,7 @@ export function searchResultIcon(entry: { href: string; category?: string }): Se
     const tabs: Record<string, SearchResultIcon> = { applications: 'applications', support: 'support', events: 'events', gallery: 'gallery', orders: 'orders' };
     return tabs[url.searchParams.get('tab') ?? 'orders'] ?? 'orders';
   }
+  if (path === '/code') return 'code';
   if (path === '/launcher') return url.hash === '#faq' ? 'faq' : url.hash === '#client' ? 'client' : 'launcher';
   if (path === '/solar' || path === '/solar/members') return url.hash === '#faq' ? 'faq' : 'solar';
   const pages: Record<string, SearchResultIcon> = { '/': 'home', '/minecraft': 'minecraft', '/fortnite': 'fortnite', '/socials': 'socials', '/store': 'store', '/game': 'game' };

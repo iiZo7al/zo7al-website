@@ -76,6 +76,12 @@ export default async function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/code" data-cursor="link" className="flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[var(--text)] transition-colors">
+                <Image src="/assets/site/zo7al-code-icon.png" width={15} height={15} alt="" className="inline-block rounded-[4px] object-contain shrink-0" />
+                Zo7al Code
+              </Link>
+            </li>
           </ul>
 
         </div>

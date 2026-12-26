@@ -1,0 +1,110 @@
+/* Zo7al Code page. The page follows one request through the real app, so the app's own windows carry it
+   and everything around them stays quiet: one accent, no cards, lines only between things that are listed. */
+.zc { --zc-line: var(--border-strong); overflow-x: clip; padding-block: calc(var(--nav-height) + 56px) 96px; }
+.zc-wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
+.zc h1 { font-size: clamp(2.7rem, 7.2vw, 5.6rem); font-weight: 750; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
+.zc h2 { font-size: clamp(1.9rem, 4vw, 3.1rem); font-weight: 720; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+.zc h3 { font-size: 1.35rem; font-weight: 680; line-height: 1.35; }
+.zc:lang(ar) :is(h1, h2) { letter-spacing: 0; line-height: 1.25; }
+.zc p, .zc dd, .zc-phone li { color: #aab0bb; line-height: 1.75; text-wrap: pretty; }
+.zc a:focus-visible, .zc button:focus-visible, .zc summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.zc-hero { display: grid; gap: 28px; margin-bottom: 56px; }
+.zc-name { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; font-size: 1.2rem; font-weight: 650; }
+.zc .zc-name { color: var(--text); }
+.zc-name img { border-radius: 11px; }
+.zc-start { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 26px 48px; }
+.zc-start > p { max-width: 34em; font-size: 1.15rem; }
+.zc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.zc-button { display: inline-flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 28px; border-radius: 14px; background: var(--accent); color: #0b0d12; font-weight: 700; transition: background-color .18s ease; }
+.zc-button:hover { background: #ff9331; }
+.zc-button svg { width: 19px; height: 19px; }
+.zc-link { padding-block: 12px; color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--zc-line); text-underline-offset: 6px; }
+.zc-link:hover { text-decoration-color: currentColor; }
+
+.zc-window { position: relative; overflow: hidden; border: 1px solid var(--zc-line); border-radius: 14px; background: #161616; }
+.zc-window video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.zc-shot { display: block; width: 100%; height: auto; }
+.zc-sound { position: absolute; bottom: 14px; left: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(10, 11, 14, .78); color: #fff; }
+.zc-sound:hover { background: #0a0b0e; }
+
+.zc-request { padding-top: 144px; }
+.zc-bubble { width: fit-content; max-width: min(34em, 100%); margin-top: 30px; padding: 16px 22px; border-radius: 16px; background: var(--surface-elevated); font-size: 1.15rem; }
+.zc .zc-bubble { color: var(--text); }
+.zc-request ol { display: grid; gap: 104px; margin-top: 64px; }
+.zc-request li { display: grid; gap: 28px; }
+.zc-words > p { max-width: 38em; margin-top: 12px; font-size: 1.08rem; }
+
+.zc-band { margin-top: 144px; padding-block: 112px; background: var(--surface); }
+.zc-phone { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 48px 72px; }
+.zc-phone ul { display: grid; gap: 14px; max-width: 36em; margin-top: 30px; }
+.zc-phone li { padding-inline-start: 18px; border-inline-start: 2px solid var(--accent); }
+.zc-phones { display: flex; gap: 22px; }
+.zc-phones img { width: clamp(140px, 22vw, 268px); height: auto; border: 7px solid #000; border-radius: 34px; outline: 1px solid var(--zc-line); }
+.zc-phones img + img { margin-top: 52px; }
+
+.zc-models { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 72px; padding-top: 144px; }
+.zc-services { padding-block: 22px; border-top: 1px solid var(--zc-line); }
+.zc-services:last-child { border-bottom: 1px solid var(--zc-line); }
+.zc-services h3 { font-size: 1rem; color: #aab0bb; font-weight: 550; }
+.zc-services ul { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-top: 14px; }
+.zc-services li { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.zc-logo { width: 22px; height: 22px; background: currentColor; mask: center / contain no-repeat; }
+
+.zc-more { padding-top: 144px; }
+.zc-more dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 48px; margin-top: 44px; }
+.zc-more dt { font-size: 1.15rem; font-weight: 680; }
+.zc-more dd { margin-top: 8px; }
+
+.zc-install { scroll-margin-top: 110px; }
+#install, #faq { scroll-margin-top: 60px; }
+.zc-install h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; }
+.zc-install h2 span { font-size: 1.05rem; font-weight: 550; letter-spacing: 0; color: #aab0bb; }
+.zc-install ul { margin-top: 40px; }
+.zc-install li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px 22px; padding-block: 22px; border-top: 1px solid var(--zc-line); }
+.zc-install li > svg { width: 24px; height: 24px; color: #aab0bb; }
+.zc-install li[data-mine] > svg { color: var(--accent); }
+.zc-files { display: flex; flex-wrap: wrap; justify-content: end; gap: 10px; }
+.zc-file { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border: 1px solid var(--zc-line); border-radius: 12px; font-weight: 620; transition: background-color .18s ease; }
+.zc-file:hover { background: var(--surface-elevated); }
+[data-mine] .zc-file:first-child { border-color: var(--accent); background: var(--accent); color: #0b0d12; }
+.zc-note { max-width: 62em; padding-top: 26px; border-top: 1px solid var(--zc-line); }
+
+.zc-faq { display: grid; grid-template-columns: 1fr 2fr; gap: 32px 72px; padding-top: 144px; }
+.zc-faq details { border-top: 1px solid var(--zc-line); }
+.zc-faq details:last-child { border-bottom: 1px solid var(--zc-line); }
+.zc-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 20px; font-size: 1.12rem; font-weight: 640; list-style: none; cursor: pointer; }
+.zc-faq summary::-webkit-details-marker { display: none; }
+.zc-faq summary svg { flex: none; transition: rotate .2s ease; }
+.zc-faq details[open] summary svg { rotate: 180deg; }
+.zc-faq details p { max-width: 46em; padding-bottom: 24px; }
+.zc-credit { margin-top: 88px; font-size: .92rem; }
+.zc-credit a { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 900px) {
+  /* the words stay beside the window they explain */
+  .zc-request li { grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr); align-items: center; gap: 48px; }
+}
+@media (max-width: 899px) {
+  .zc-phone, .zc-models, .zc-faq { grid-template-columns: 1fr; }
+  .zc-more dl { grid-template-columns: repeat(2, 1fr); }
+  .zc-phones { justify-content: center; }
+}
+@media (max-width: 620px) {
+  .zc { padding-top: calc(var(--nav-height) + 24px); }
+  .zc-wrap { width: calc(100% - 36px); }
+  .zc-more dl { grid-template-columns: 1fr; gap: 28px; }
+  .zc-request, .zc-models, .zc-more, .zc-faq { padding-top: 96px; }
+  .zc-band { margin-top: 96px; padding-block: 80px; }
+  .zc-request ol { gap: 64px; }
+  /* a whole window is too small to read here: show the part the words are about */
+  .zc-window[data-shot] { display: flex; justify-content: flex-end; }
+  .zc-window[data-shot] .zc-shot { flex: none; width: 185%; max-width: none; }
+  .zc-window[data-shot=ask] .zc-shot { width: 165%; margin-inline-end: -20%; }
+  .zc-button { width: 100%; justify-content: center; }
+  .zc-actions { width: 100%; }
+  .zc-install li { grid-template-columns: 26px 1fr; }
+  .zc-files { grid-column: 1 / -1; justify-content: stretch; }
+  .zc-file { flex: 1; justify-content: center; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .zc *, .zc *::before { transition: none !important; } }

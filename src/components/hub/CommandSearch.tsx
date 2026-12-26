@@ -5,7 +5,8 @@ import { useLocale,useTranslations } from "next-intl";
 import DetailsDialog from "@/components/ui/DetailsDialog";
 import SearchIcon from "@/components/ui/SearchIcon";
 import SearchResultIcon from './SearchResultIcon';
-import { getLauncherContent, SHOWCASE_ORDER } from "@/components/launcher/content";
+import { getLauncherContent, toLauncherLocale, SHOWCASE_ORDER } from "@/components/launcher/content";
+import { CODE_TAGLINE } from "@/components/code/tagline";
 import { PLATFORMS } from "@/components/launcher/releases";
 import { solarCopy } from "@/lib/data/solar-copy";
 import { getSolarFaq } from "@/lib/data/solar-faq";
@@ -45,6 +46,7 @@ export default function CommandSearch() {
     {title:t("commonErrorsTitle"),href:"/support?tab=errors#common-errors",keywords:"errors حلول مشاكل"},
     // Zo7al Launcher & Zo7al Client
     {title:"Zo7al Launcher",href:"/launcher",keywords:`launcher minecraft java zo7al ${lc.hero.tagline} ${lc.meta.description} ${lc.highlights.join(" ")}`,category:nav("launcher")},
+    {title:"Zo7al Code",href:"/code",keywords:`code ai agent programming coding برمجة ذكاء اصطناعي كود ${CODE_TAGLINE[toLauncherLocale(locale)]}`,category:"Zo7al Code"},
     {title:"Zo7al Client",href:"/launcher#client",keywords:`client mods zo7al ${lc.client.title} ${lc.client.text} ${lc.client.categories.join(" ")}`,category:"Zo7al Client"},
     {title:lc.devices.release.title,href:"/launcher#new",keywords:`launcher 2.0 ${lc.devices.release.eyebrow} ${lc.devices.release.text}`,category:"Zo7al Launcher"},
     ...lc.devices.release.cards.map(card=>({title:card.title,href:"/launcher#new",keywords:`launcher ${card.text}`,category:"Zo7al Launcher"})),

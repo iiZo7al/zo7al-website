@@ -35,7 +35,7 @@ function MenuSurface({ children, mobile = false }: { children: ReactNode; mobile
 }
 
 function activeSection(key: string, href: string, pathname: string) {
-  return pathname === href || (key === "launcher" && pathname === "/launcher") || (key === "minecraft" && pathname === "/modpacks") || (key === "support" && pathname === "/requests");
+  return pathname === href || (key === "launcher" && pathname === "/code") || (key === "minecraft" && pathname === "/modpacks") || (key === "support" && pathname === "/requests");
 }
 
 export default function Navbar() {

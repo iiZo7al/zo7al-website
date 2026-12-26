@@ -10,6 +10,7 @@ export default function SearchResultIcon({ entry }: { entry: { href: string; cat
   const icon = searchResultIcon(entry);
   if (icon === 'solar') return <Image src='/assets/site/solar-clan-logo.png' width={18} height={18} alt='' className='rounded object-contain'/>;
   if (icon === 'launcher') return <Image src='/assets/site/launcher-nav-icon.png' width={18} height={18} alt='' className='rounded object-contain'/>;
+  if (icon === 'code') return <Image src='/assets/site/zo7al-code-icon.png' width={18} height={18} alt='' className='rounded object-cover'/>;
   if (icon === 'client') return <Image src='/assets/site/zo7al-client-icon.jpg' width={18} height={18} alt='' className='rounded object-cover'/>;
   if (icon === 'store' || icon === 'subscriptions') return <CommerceIcon name='shopping-bag' size={18}/>;
   if (icon === 'minecraft' || icon === 'fortnite') return <SolidIcon name={icon === 'minecraft' ? 'cube' : 'map'} size={18}/>;
